@@ -1,5 +1,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 import { Locale, global } from 'ckeditor5';
+// The styles are needed to measure the height of the input.
+import 'ckeditor5/ckeditor5.css';
+
 import MainFormView from '../src/ui/mainformview.js';
 
 describe( 'MainFormView', () => {
@@ -11,7 +14,12 @@ describe( 'MainFormView', () => {
 		engine = vi.fn();
 		view = new MainFormView( new Locale(), engine, undefined, previewEnabled, previewUid, [], [], {} );
 		view.render();
-		global.document.body.appendChild( view.element! );
+
+		// Like the editor's body collection, which contains the balloon with the form.
+		const container = global.document.createElement( 'div' );
+		container.className = 'ck ck-reset_all';
+		container.appendChild( view.element! );
+		global.document.body.appendChild( container );
 	}
 
 	function typeInInput( value: string ) {
@@ -20,8 +28,15 @@ describe( 'MainFormView', () => {
 		input.dispatchEvent( new Event( 'input' ) );
 	}
 
+	function pressKey( init: KeyboardEventInit ) {
+		const event = new KeyboardEvent( 'keydown', { cancelable: true, ...init } );
+		view.mathInputView.fieldView.element!.dispatchEvent( event );
+
+		return event;
+	}
+
 	afterEach( () => {
-		view.element!.remove();
+		view.element!.parentElement!.remove();
 		view.destroy();
 		global.document.getElementById( previewUid )?.remove();
 	} );
@@ -85,6 +100,50 @@ describe( 'MainFormView', () => {
 			view.element!.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
 
 			expect( submit ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'submits the equation with Enter', () => {
+			const submit = vi.fn();
+			view.on( 'submit', submit );
+			typeInInput( 'x^2' );
+
+			const event = pressKey( { key: 'Enter' } );
+
+			expect( submit ).toHaveBeenCalledTimes( 1 );
+			expect( event.defaultPrevented ).to.be.true;
+		} );
+
+		it( 'does not submit an empty equation with Enter', () => {
+			const submit = vi.fn();
+			view.on( 'submit', submit );
+			typeInInput( '' );
+
+			const event = pressKey( { key: 'Enter' } );
+
+			expect( submit ).not.toHaveBeenCalled();
+			expect( event.defaultPrevented ).to.be.true;
+		} );
+
+		it( 'adds a new line with Shift+Enter', () => {
+			const submit = vi.fn();
+			view.on( 'submit', submit );
+			typeInInput( 'x^2' );
+
+			const event = pressKey( { key: 'Enter', shiftKey: true } );
+
+			expect( submit ).not.toHaveBeenCalled();
+			expect( event.defaultPrevented ).to.be.false;
+		} );
+
+		it( 'grows the input with the equation', () => {
+			view.equation = 'x';
+			const singleLineHeight = view.mathInputView.fieldView.element!.getBoundingClientRect().height;
+
+			view.equation = 'a \\\\\nb \\\\\nc \\\\\nd \\\\\ne';
+
+			expect( view.mathInputView.fieldView.element!.getBoundingClientRect().height ).to.be.above( singleLineHeight );
+			expect( view.mathView!.value ).to.equal( view.equation );
+			expect( view.saveButtonView.isEnabled ).to.be.true;
 		} );
 
 		it( 'fires cancel when the cancel button is executed', () => {

@@ -31,6 +31,7 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   Supports the CKEditor 5 [new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/migration-to-new-installation-methods.html) (npm and CDN)
 -   TeX syntax
 -   Inline and display equations
+-   Multiline equation input that grows with the equation (Enter saves, Shift+Enter adds a new line)
 -   Preview view
 -   Multiple typesetting engines (MathJax 2/3/4, KaTeX, custom)
 -   Multiple input and output formats
