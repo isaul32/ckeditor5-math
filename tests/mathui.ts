@@ -329,6 +329,38 @@ describe( 'MathUI', () => {
 
 				sinon.assert.notCalled( spy );
 			} );
+
+			it( 'should update the balloon position on ui#update while the form is shown', () => {
+				const spy = sinon.spy( balloon, 'updatePosition' );
+
+				editor.ui.fire( 'update' );
+
+				sinon.assert.calledOnce( spy );
+				expect( spy.firstCall.args[ 0 ]!.positions ).to.deep.equal( expectedPositions() );
+			} );
+
+			it( 'should not update the balloon position on ui#update after the form was closed', () => {
+				const spy = sinon.spy( balloon, 'updatePosition' );
+
+				formView!.fire( 'cancel' );
+				editor.ui.fire( 'update' );
+
+				sinon.assert.notCalled( spy );
+			} );
+
+			it( 'should not update the balloon position on ui#update after the form was removed from a selected equation', () => {
+				mathUIFeature._hideUI();
+				setModelData( editor.model,
+					'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+				);
+				mathUIFeature._showUI();
+				const spy = sinon.spy( balloon, 'updatePosition' );
+
+				formView!.fire( 'cancel' );
+				editor.ui.fire( 'update' );
+
+				sinon.assert.notCalled( spy );
+			} );
 		} );
 
 		describe( 'keyboard support', () => {
