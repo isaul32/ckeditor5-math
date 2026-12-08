@@ -283,6 +283,7 @@ Other useful scripts:
     (`tests/visual.ts`) after an intentional visual change. Screenshots are platform specific: the Linux ones
     used by CI are regenerated with the manually run "Update screenshots" GitHub workflow.
 -   `npm run lint` and `npm run typecheck` – static checks.
+-   `npm run test:coverage` – runs the tests and writes a coverage report to `coverage/`.
 -   `npm run build` – builds the `dist/` folder (ES module, type definitions, CSS and browser builds).
 
 [ckeditor 5 inspector]: https://ckeditor.com/docs/ckeditor5/latest/framework/guides/development-tools.html#ckeditor-5-inspector

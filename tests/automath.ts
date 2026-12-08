@@ -115,6 +115,26 @@ describe( 'AutoMath - integration', () => {
 			);
 		} );
 
+		it( 'does not convert the pasted text if the paste is undone before the timeout', () => {
+			setData( editor.model, '<paragraph>[]</paragraph>' );
+			pasteHtml( editor, '\\[x^2\\]' );
+
+			editor.commands.execute( 'undo' );
+			clock.tick( 100 );
+
+			expect( getData( editor.model ) ).to.equal( '<paragraph>[]</paragraph>' );
+		} );
+
+		it( 'does nothing if the math command is disabled', () => {
+			setData( editor.model, '<paragraph>[]</paragraph>' );
+			editor.commands.get( 'math' )!.forceDisabled( 'test' );
+			pasteHtml( editor, '\\(x^2\\)' );
+
+			clock.tick( 100 );
+
+			expect( getData( editor.model ) ).to.equal( '<paragraph>\\(x^2\\)[]</paragraph>' );
+		} );
+
 		it( 'works for not collapsed selection inside single element', () => {
 			setData( editor.model, '<paragraph>[Foo]</paragraph>' );
 			pasteHtml( editor, '\\[x^2\\]' );

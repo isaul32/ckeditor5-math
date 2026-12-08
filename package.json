@@ -50,6 +50,7 @@
     "@types/sinon": "^22.0.2",
     "@typescript-eslint/parser": "^8.60.0",
     "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "ckeditor5": "49.2.0",
     "eslint": "^10.0.0",
     "eslint-config-ckeditor5": "^23.0.0",
@@ -75,6 +76,7 @@
     "test:update-screenshots": "vitest tests/visual.ts --update",
     "test:debug": "vitest --inspect-brk --no-file-parallelism --browser.headless=false",
     "lint": "eslint",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "test:coverage": "vitest --coverage"
   }
 }

@@ -67,6 +67,12 @@ export default defineConfig( ( { mode } ) => {
 				headless: true,
 				ui: false
 			},
+			coverage: {
+				provider: 'v8',
+				include: [ 'src/**' ],
+				exclude: [ 'src/augmentation.ts', 'src/typings-external.ts' ],
+				reporter: [ 'text', 'html' ]
+			},
 			globals: true,
 			watch: false
 		}

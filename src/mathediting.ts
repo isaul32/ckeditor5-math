@@ -46,7 +46,7 @@ export default class MathEditing extends Plugin {
 			'viewToModelPosition',
 			viewToModelPositionOutsideModelElement(
 				editor.model,
-				viewElement => viewElement.hasClass( 'math' )
+				viewElement => viewElement.hasClass( 'ck-math-tex' )
 			)
 		);
 	}

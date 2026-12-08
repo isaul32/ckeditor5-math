@@ -86,6 +86,25 @@ describe( 'renderEquation()', () => {
 		stylesheet.remove();
 	} );
 
+	it( 'renders with MathJax SVG output when CHTML output is not available', async () => {
+		const stylesheet = document.createElement( 'style' );
+		const { tex2chtmlPromise, ...mathJax } = {
+			...createMathJax3( '3.2.2' ),
+			svgStylesheet: vi.fn( () => stylesheet )
+		};
+		const tex2svgPromise = tex2chtmlPromise;
+		testWindow.MathJax = { ...mathJax, tex2svgPromise };
+
+		await renderEquation( 'x^2', element, 'mathjax', undefined, true );
+		await flush();
+
+		expect( tex2svgPromise ).toHaveBeenCalledWith( 'x^2', { display: true } );
+		expect( mathJax.svgStylesheet ).toHaveBeenCalledTimes( 1 );
+		expect( element.querySelector( 'mjx-container' ) ).to.not.be.null;
+
+		stylesheet.remove();
+	} );
+
 	it( 'renders with MathJax 2 (Hub.Queue)', async () => {
 		const queue = vi.fn();
 		const mathJax = { Hub: { Queue: queue } };
@@ -153,5 +172,53 @@ describe( 'renderEquation()', () => {
 		await renderEquation( 'x^2', element, engine, undefined, true );
 
 		expect( engine ).toHaveBeenCalledWith( 'x^2', element, true );
+	} );
+
+	describe( 'preview', () => {
+		const previewUid = 'math-preview-render-test';
+
+		afterEach( () => {
+			document.getElementById( previewUid )?.remove();
+		} );
+
+		it( 'renders into a preview element placed over the given element', async () => {
+			const render = vi.fn( ( equation: string, target: HTMLElement ) => {
+				target.textContent = equation;
+			} );
+			testWindow.katex = { render };
+
+			await renderEquation( 'x^2', element, 'katex', undefined, false, true, previewUid, [ 'my-preview' ] );
+
+			const previewEl = document.getElementById( previewUid )!;
+
+			expect( previewEl.parentNode ).to.equal( document.body );
+			expect( previewEl.classList.contains( 'my-preview' ) ).to.be.true;
+			expect( render ).toHaveBeenCalledWith( 'x^2', previewEl, expect.any( Object ) );
+			expect( element.textContent ).to.equal( '' );
+			expect( previewEl.style.position ).to.equal( 'absolute' );
+			expect( previewEl.style.visibility ).to.equal( 'visible' );
+			expect( parseFloat( element.style.width ) ).to.be.closeTo( previewEl.getBoundingClientRect().width, 0.01 );
+		} );
+
+		it( 'reuses the preview element', async () => {
+			testWindow.katex = { render: vi.fn() };
+
+			await renderEquation( 'a', element, 'katex', undefined, false, true, previewUid );
+			await renderEquation( 'b', element, 'katex', undefined, false, true, previewUid );
+
+			expect( document.querySelectorAll( `#${ previewUid }` ) ).to.have.length( 1 );
+		} );
+
+		it( 'shows the preview after MathJax has rendered it', async () => {
+			testWindow.MathJax = createMathJax3( '4.0.0' );
+
+			await renderEquation( 'x^2', element, 'mathjax', undefined, false, true, previewUid );
+			await flush();
+
+			const previewEl = document.getElementById( previewUid )!;
+
+			expect( previewEl.querySelector( 'mjx-container' ) ).to.not.be.null;
+			expect( previewEl.style.visibility ).to.equal( 'visible' );
+		} );
 	} );
 } );

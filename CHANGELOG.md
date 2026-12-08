@@ -28,6 +28,8 @@ and requires CKEditor 5 v47.0.0 or newer. See "Migrating from 43.x and older" in
     [#148](https://github.com/isaul32/ckeditor5-math/pull/148)).
 -   Lazy loading also works when `window.MathJax` is only a configuration object before MathJax is loaded.
 -   Support MathJax 4 (tested with 4.1.3).
+-   Fix the `$$` / `\[` autoformat opening the equation form in inline mode instead of display mode.
+-   Fix mapping of view positions inside an equation widget to the model (the check used a class the widget never had).
 -   Fix unstyled MathJax 3/4 equations (CommonHTML and SVG output) when the page has no other MathJax content:
     the MathJax stylesheet is now added to the page and updated after each rendered equation.
 -   Fix the missing padding of the equation form in CKEditor 5 v49 (`--ck-spacing-standard` was removed).
