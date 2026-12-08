@@ -67,10 +67,11 @@
   },
   "scripts": {
     "start": "vite",
-    "build": "npm run build:types && npm run build:npm && npm run build:browser",
+    "build": "npm run build:types && npm run build:npm && npm run build:browser && npm run build:translations",
     "build:npm": "vite build --mode npm",
     "build:browser": "vite build --mode browser",
     "build:types": "tsc -p tsconfig.build.json",
+    "build:translations": "node scripts/translations.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest",
     "test:update-screenshots": "vitest tests/visual.ts --update",
