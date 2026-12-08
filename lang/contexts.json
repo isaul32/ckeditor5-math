@@ -1,0 +1,7 @@
+{
+	"Insert math": "Tooltip of the toolbar button that inserts or edits an equation.",
+	"Equation preview": "Label of the rendered preview of the equation in the equation form.",
+	"Insert equation in TeX format.": "Help text below the input of the equation form.",
+	"Equation in TeX format": "Accessible name of the input of the equation form, announced by screen readers.",
+	"Display mode": "Label of the switch that shows the equation as a display (block) equation on its own line instead of an inline equation."
+}

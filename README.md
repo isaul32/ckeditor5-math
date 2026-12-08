@@ -19,6 +19,7 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
     -   [Plugin options](#plugin-options)
     -   [Available typesetting engines](#available-typesetting-engines)
     -   [Supported input and output formats](#supported-input-and-output-formats)
+    -   [Translations](#translations)
 -   [Paste support](#paste-support)
     -   [From plain text](#from-plain-text)
 -   [Autoformat support](#autoformat-support)
@@ -37,6 +38,7 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   Paste support
     -   from plain text
 -   Autoformat support
+-   Translations to 13 languages
 
 ## Demos
 
@@ -221,6 +223,30 @@ Supported input and output formats are:
 <span class="math-tex">\( \sqrt{\frac{a}{b}} \)</span>
 <span class="math-tex">\[ \sqrt{\frac{a}{b}} \]</span>
 ```
+
+### Translations
+
+The user interface of the plugin is translated to Chinese (Simplified), Dutch, Finnish, French, German, Italian, Japanese,
+Polish, Portuguese (Brazilian), Russian, Spanish, Swedish and Vietnamese. Load the translations of the plugin together with
+the ones of CKEditor 5:
+
+```js
+import { ClassicEditor } from 'ckeditor5';
+import { Math } from '@isaul32/ckeditor5-math';
+import coreTranslations from 'ckeditor5/translations/fi.js';
+import mathTranslations from '@isaul32/ckeditor5-math/translations/fi.js';
+
+ClassicEditor.create( element, {
+	language: 'fi',
+	translations: [ coreTranslations, mathTranslations ],
+	// ...
+} );
+```
+
+With the browser build, import `https://cdn.jsdelivr.net/npm/@isaul32/ckeditor5-math/dist/translations/fi.js` the same way,
+or load `fi.umd.js` from the same folder with a `<script>` tag together with CKEditor 5's own `translations/fi.umd.js`.
+
+To add or fix a translation, edit `lang/translations/<language>.json`. `lang/contexts.json` describes where each text is used.
 
 ### Paste support
 
