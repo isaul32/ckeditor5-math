@@ -194,15 +194,22 @@ export function getBalloonPositionData( editor: Editor ): {
 	const view = editor.editing.view;
 	const defaultPositions = BalloonPanelView.defaultPositions;
 
+	// Show the form below the equation (or selection) if it fits, and above it otherwise,
+	// e.g. when the editor is close to the bottom of the viewport.
+	const positions = [
+		defaultPositions.southArrowNorth,
+		defaultPositions.southArrowNorthWest,
+		defaultPositions.southArrowNorthEast,
+		defaultPositions.northArrowSouth,
+		defaultPositions.northArrowSouthWest,
+		defaultPositions.northArrowSouthEast
+	];
+
 	const selectedElement = view.document.selection.getSelectedElement();
 	if ( selectedElement ) {
 		return {
 			target: view.domConverter.viewToDom( selectedElement ),
-			positions: [
-				defaultPositions.southArrowNorth,
-				defaultPositions.southArrowNorthWest,
-				defaultPositions.southArrowNorthEast
-			]
+			positions
 		};
 	} else {
 		const viewDocument = view.document;
@@ -218,11 +225,7 @@ export function getBalloonPositionData( editor: Editor ): {
 			target: view.domConverter.viewRangeToDom(
 				firstRange
 			),
-			positions: [
-				defaultPositions.southArrowNorth,
-				defaultPositions.southArrowNorthWest,
-				defaultPositions.southArrowNorthEast
-			]
+			positions
 		};
 	}
 }

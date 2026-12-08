@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import sinon, { type SinonSpy } from 'sinon';
+import sinon, { type SinonSpy, type SinonStub } from 'sinon';
 import {
+	BalloonPanelView,
 	ClassicEditor,
 	ClickObserver,
 	ContextualBalloon,
@@ -14,6 +15,20 @@ import {
 
 import MathUI from '../src/mathui.js';
 import MainFormView from '../src/ui/mainformview.js';
+
+// The form is shown below the equation if it fits, and above it otherwise.
+function expectedPositions() {
+	const defaultPositions = BalloonPanelView.defaultPositions;
+
+	return [
+		defaultPositions.southArrowNorth,
+		defaultPositions.southArrowNorthWest,
+		defaultPositions.southArrowNorthEast,
+		defaultPositions.northArrowSouth,
+		defaultPositions.northArrowSouthWest,
+		defaultPositions.northArrowSouthEast
+	];
+}
 
 describe( 'MathUI', () => {
 	let editorElement: HTMLDivElement;
@@ -149,7 +164,7 @@ describe( 'MathUI', () => {
 
 			expect( view ).to.equal( formView );
 			expect( position.target ).to.be.instanceOf( Range );
-			expect( position.positions ).to.have.length( 3 );
+			expect( position.positions ).to.deep.equal( expectedPositions() );
 		} );
 
 		it( 'should add #mainFormView to the balloon and attach the balloon to the selection when selection is collapsed', () => {
@@ -164,7 +179,52 @@ describe( 'MathUI', () => {
 
 			expect( view ).to.equal( formView );
 			expect( position.target ).to.be.instanceOf( Range );
-			expect( position.positions ).to.have.length( 3 );
+			expect( position.positions ).to.deep.equal( expectedPositions() );
+		} );
+
+		it( 'should attach the balloon to the selected equation', () => {
+			setModelData( editor.model,
+				'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+			);
+
+			mathUIFeature._showUI();
+
+			const { position } = balloonAddSpy.firstCall.args[ 0 ];
+
+			expect( position.target ).to.equal(
+				editor.editing.view.domConverter.mapViewToDom( editor.editing.view.document.selection.getSelectedElement()! )
+			);
+			expect( position.positions ).to.deep.equal( expectedPositions() );
+		} );
+
+		it( 'should show the form above the equation when there is no room below it', () => {
+			// Use the real positioning of the balloon panel.
+			( balloon.view.attachTo as SinonStub ).restore();
+			( balloon.view.pin as SinonStub ).restore();
+
+			// Place the editor at the bottom of the viewport.
+			Object.assign( editor.ui.element!.style, { position: 'fixed', left: '0', bottom: '0', width: '400px' } );
+			setModelData( editor.model,
+				'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+			);
+
+			mathUIFeature._showUI();
+
+			expect( balloon.view.position ).to.match( /^arrow_s/ );
+		} );
+
+		it( 'should show the form below the equation when there is room for it', () => {
+			( balloon.view.attachTo as SinonStub ).restore();
+			( balloon.view.pin as SinonStub ).restore();
+
+			Object.assign( editor.ui.element!.style, { position: 'fixed', left: '0', top: '0', width: '400px' } );
+			setModelData( editor.model,
+				'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+			);
+
+			mathUIFeature._showUI();
+
+			expect( balloon.view.position ).to.match( /^arrow_n/ );
 		} );
 
 		it( 'should disable #mainFormView element when math command is disabled', () => {

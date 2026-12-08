@@ -1,6 +1,11 @@
 # Changelog
 
-## [49.0.0](https://github.com/isaul32/ckeditor5-math/compare/v43.2.0...v49.0.0) (unreleased)
+## Unreleased
+
+-   Show the equation form above the equation when there is no room for it below, e.g. near the bottom of the viewport
+    ([#48](https://github.com/isaul32/ckeditor5-math/issues/48)).
+
+## [49.0.0](https://github.com/isaul32/ckeditor5-math/compare/v43.2.0...v49.0.0) (2026-12-08)
 
 **Breaking changes** – this release supports only the CKEditor 5
 [new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/migration-to-new-installation-methods.html)
