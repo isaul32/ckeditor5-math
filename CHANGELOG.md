@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [49.1.0](https://github.com/isaul32/ckeditor5-math/compare/v49.0.0...v49.1.0) (2026-12-08)
 
 **Features**
 
