@@ -1,11 +1,9 @@
-import ClassicEditor from '@ckeditor/ckeditor5-editor-classic/src/classiceditor';
-import Mathematics from '../src/math';
-import MathEditing from '../src/mathediting';
-import MathUI from '../src/mathui';
-import AutoMath from '../src/automath';
-import Widget from '@ckeditor/ckeditor5-widget/src/widget';
-import global from '@ckeditor/ckeditor5-utils/src/dom/global';
-import { expect } from 'chai';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { ClassicEditor, Widget, global } from 'ckeditor5';
+import Mathematics from '../src/math.js';
+import MathEditing from '../src/mathediting.js';
+import MathUI from '../src/mathui.js';
+import AutoMath from '../src/automath.js';
 
 describe( 'Math', () => {
 	let editorElement: HTMLDivElement, editor: ClassicEditor;
@@ -16,6 +14,7 @@ describe( 'Math', () => {
 
 		return ClassicEditor
 			.create( editorElement, {
+				licenseKey: 'GPL',
 				plugins: [ Mathematics ]
 			} )
 			.then( newEditor => {

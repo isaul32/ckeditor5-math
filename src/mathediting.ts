@@ -1,13 +1,16 @@
-import MathCommand from './mathcommand';
-import { type Editor, Plugin } from 'ckeditor5/src/core';
 import {
+	Plugin,
 	toWidget,
 	Widget,
-	viewToModelPositionOutsideModelElement
-} from 'ckeditor5/src/widget';
-import { renderEquation, extractDelimiters } from './utils';
-import type { DowncastWriter, Element } from 'ckeditor5/src/engine';
-import { CKEditorError, uid } from 'ckeditor5/src/utils';
+	viewToModelPositionOutsideModelElement,
+	CKEditorError,
+	uid,
+	type Editor,
+	type ModelElement,
+	type ViewDowncastWriter
+} from 'ckeditor5';
+import MathCommand from './mathcommand.js';
+import { renderEquation, extractDelimiters } from './utils.js';
 
 export default class MathEditing extends Plugin {
 	public static get requires() {
@@ -67,7 +70,7 @@ export default class MathEditing extends Plugin {
 
 	private _defineConverters() {
 		const conversion = this.editor.conversion;
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 		const mathConfig = this.editor.config.get( 'math' )!;
 
 		// View -> Model
@@ -123,7 +126,7 @@ export default class MathEditing extends Plugin {
 			.elementToElement( {
 				view: {
 					name: 'span',
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 					classes: [ mathConfig.className! ]
 				},
 				model: ( viewElement, { writer } ) => {
@@ -209,8 +212,8 @@ export default class MathEditing extends Plugin {
 
 		// Create view for editor
 		function createMathtexEditingView(
-			modelItem: Element,
-			writer: DowncastWriter
+			modelItem: ModelElement,
+			writer: ViewDowncastWriter
 		) {
 			const equation = String( modelItem.getAttribute( 'equation' ) );
 			const display = !!modelItem.getAttribute( 'display' );
@@ -259,8 +262,8 @@ export default class MathEditing extends Plugin {
 
 		// Create view for data
 		function createMathtexView(
-			modelItem: Element,
-			{ writer }: { writer: DowncastWriter }
+			modelItem: ModelElement,
+			{ writer }: { writer: ViewDowncastWriter }
 		) {
 			const equation = modelItem.getAttribute( 'equation' );
 			if ( typeof equation != 'string' ) {

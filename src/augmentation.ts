@@ -1,4 +1,12 @@
-import type { KatexOptions } from './typings-external';
+import type { KatexOptions } from './typings-external.js';
+import type {
+	Math,
+	AutoformatMath,
+	AutoMath,
+	MathEditing,
+	MathUI,
+	MathCommand
+} from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
 	interface EditorConfig {
@@ -18,5 +26,16 @@ declare module '@ckeditor/ckeditor5-core' {
 			katexRenderOptions?: Partial<KatexOptions> | undefined;
 		};
 	}
-}
 
+	interface PluginsMap {
+		[ Math.pluginName ]: Math;
+		[ AutoformatMath.pluginName ]: AutoformatMath;
+		[ AutoMath.pluginName ]: AutoMath;
+		[ MathEditing.pluginName ]: MathEditing;
+		[ MathUI.pluginName ]: MathUI;
+	}
+
+	interface CommandsMap {
+		math: MathCommand;
+	}
+}

@@ -1,0 +1,138 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { renderEquation } from '../src/utils.js';
+
+// Loosely typed view of `window`, so that the tests can install fake engines and configuration objects.
+const testWindow = window as unknown as {
+	katex?: unknown;
+	MathJax?: unknown;
+	CKEDITOR_MATH_LAZY_LOAD?: Promise<void>;
+};
+
+function createMathJax3( version: string ) {
+	return {
+		version,
+		tex2chtmlPromise: vi.fn( async ( equation: string, options: { display: boolean } ) => {
+			const node = document.createElement( 'mjx-container' );
+			node.textContent = equation;
+			node.setAttribute( 'display', String( options.display ) );
+
+			return node;
+		} )
+	};
+}
+
+function flush(): Promise<void> {
+	return new Promise( resolve => setTimeout( resolve, 0 ) );
+}
+
+describe( 'renderEquation()', () => {
+	let element: HTMLElement;
+
+	beforeEach( () => {
+		element = document.createElement( 'div' );
+		document.body.appendChild( element );
+	} );
+
+	afterEach( () => {
+		element.remove();
+		delete testWindow.katex;
+		delete testWindow.MathJax;
+		delete testWindow.CKEDITOR_MATH_LAZY_LOAD;
+		vi.restoreAllMocks();
+	} );
+
+	it( 'renders with KaTeX from window.katex', async () => {
+		const render = vi.fn();
+		testWindow.katex = { render };
+
+		await renderEquation( 'x^2', element, 'katex', undefined, true, false, '', [], { leqno: true } );
+
+		expect( render ).toHaveBeenCalledWith( 'x^2', element, {
+			throwOnError: false,
+			displayMode: true,
+			leqno: true
+		} );
+	} );
+
+	for ( const version of [ '3.2.2', '4.0.0' ] ) {
+		it( `renders with MathJax ${ version } (promise API)`, async () => {
+			const mathJax = createMathJax3( version );
+			testWindow.MathJax = mathJax;
+
+			await renderEquation( 'x^2', element, 'mathjax', undefined, false );
+			await flush();
+
+			expect( mathJax.tex2chtmlPromise ).toHaveBeenCalledWith( 'x^2', { display: false } );
+			expect( element.querySelector( 'mjx-container' )!.textContent ).to.equal( 'x^2' );
+		} );
+	}
+
+	it( 'renders with MathJax 2 (Hub.Queue)', async () => {
+		const queue = vi.fn();
+		const mathJax = { Hub: { Queue: queue } };
+		testWindow.MathJax = mathJax;
+
+		await renderEquation( 'x^2', element, 'mathjax', undefined, true );
+		await flush();
+
+		expect( element.innerHTML ).to.equal( '\\[x^2\\]' );
+		expect( queue ).toHaveBeenCalledWith( [ 'Typeset', mathJax.Hub, element ] );
+	} );
+
+	it( 'calls lazyLoad once when window.MathJax is only a configuration object', async () => {
+		testWindow.MathJax = { tex: { inlineMath: [ [ '$', '$' ] ] } };
+		const mathJax = createMathJax3( '3.2.2' );
+		const lazyLoad = vi.fn( async () => {
+			testWindow.MathJax = mathJax;
+		} );
+
+		await renderEquation( 'x^2', element, 'mathjax', lazyLoad, false );
+		await flush();
+
+		const secondElement = document.createElement( 'div' );
+		await renderEquation( 'y^2', secondElement, 'mathjax', lazyLoad, false );
+		await flush();
+
+		expect( lazyLoad ).toHaveBeenCalledTimes( 1 );
+		expect( mathJax.tex2chtmlPromise ).toHaveBeenCalledTimes( 2 );
+		expect( element.querySelector( 'mjx-container' )!.textContent ).to.equal( 'x^2' );
+	} );
+
+	it( 'calls lazyLoad when KaTeX is not loaded yet (instead of throwing)', async () => {
+		const render = vi.fn();
+		const lazyLoad = vi.fn( async () => {
+			testWindow.katex = { render };
+		} );
+
+		await renderEquation( 'x^2', element, 'katex', lazyLoad, false );
+
+		expect( lazyLoad ).toHaveBeenCalledTimes( 1 );
+		expect( render ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'logs an error and shows the source if lazyLoad fails', async () => {
+		const error = vi.spyOn( console, 'error' ).mockImplementation( () => {} );
+
+		await renderEquation( 'x^2', element, 'katex', () => Promise.reject( new Error( 'offline' ) ), false );
+
+		expect( element.innerHTML ).to.equal( 'x^2' );
+		expect( error ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'warns and shows the source when the engine is missing and there is no lazyLoad', async () => {
+		const warn = vi.spyOn( console, 'warn' ).mockImplementation( () => {} );
+
+		await renderEquation( 'x^2', element, 'mathjax', undefined, false );
+
+		expect( element.innerHTML ).to.equal( 'x^2' );
+		expect( warn ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'uses a custom engine function', async () => {
+		const engine = vi.fn();
+
+		await renderEquation( 'x^2', element, engine, undefined, true );
+
+		expect( engine ).toHaveBeenCalledWith( 'x^2', element, true );
+	} );
+} );

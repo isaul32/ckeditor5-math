@@ -1,16 +1,18 @@
-import MathEditing from './mathediting';
-import MainFormView from './ui/mainformview';
-import mathIcon from '../theme/icons/math.svg';
-import { Plugin } from 'ckeditor5/src/core';
-import { ClickObserver } from 'ckeditor5/src/engine';
 import {
+	Plugin,
+	ClickObserver,
 	ButtonView,
 	ContextualBalloon,
-	clickOutsideHandler
-} from 'ckeditor5/src/ui';
-import { CKEditorError, global, uid } from 'ckeditor5/src/utils';
-import { getBalloonPositionData } from './utils';
-import MathCommand from './mathcommand';
+	clickOutsideHandler,
+	CKEditorError,
+	global,
+	uid
+} from 'ckeditor5';
+import MathEditing from './mathediting.js';
+import MainFormView from './ui/mainformview.js';
+import mathIcon from '../theme/icons/math.svg';
+import { getBalloonPositionData } from './utils.js';
+import MathCommand from './mathcommand.js';
 
 const mathKeystroke = 'Ctrl+M';
 
@@ -74,21 +76,20 @@ export default class MathUI extends Plugin {
 			throw new CKEditorError( 'math-command' );
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 		const mathConfig = editor.config.get( 'math' )!;
 
 		const formView = new MainFormView(
 			editor.locale,
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 			mathConfig.engine!,
 			mathConfig.lazyLoad,
 			mathConfig.enablePreview,
 			this._previewUid,
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 			mathConfig.previewClassName!,
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 			mathConfig.popupClassName!,
-			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+
 			mathConfig.katexRenderOptions!
 		);
 

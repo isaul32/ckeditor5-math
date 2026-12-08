@@ -1,9 +1,8 @@
-import { Plugin } from 'ckeditor5/src/core';
-import { Widget } from 'ckeditor5/src/widget';
+import { Plugin, Widget } from 'ckeditor5';
 
-import MathUI from './mathui';
-import MathEditing from './mathediting';
-import AutoMath from './automath';
+import MathUI from './mathui.js';
+import MathEditing from './mathediting.js';
+import AutoMath from './automath.js';
 
 export default class Math extends Plugin {
 	public static get requires() {

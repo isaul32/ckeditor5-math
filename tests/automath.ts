@@ -1,14 +1,17 @@
-import Mathematics from '../src/math';
-import AutoMath from '../src/automath';
-import ClassicEditor from '@ckeditor/ckeditor5-editor-classic/src/classiceditor';
-import Clipboard from '@ckeditor/ckeditor5-clipboard/src/clipboard';
-import Paragraph from '@ckeditor/ckeditor5-paragraph/src/paragraph';
-import Undo from '@ckeditor/ckeditor5-undo/src/undo';
-import Typing from '@ckeditor/ckeditor5-typing/src/typing';
-import global from '@ckeditor/ckeditor5-utils/src/dom/global';
-import { getData, setData } from '@ckeditor/ckeditor5-engine/src/dev-utils/model';
-import { expect } from 'chai';
-import type { SinonFakeTimers } from 'sinon';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import sinon, { type SinonFakeTimers } from 'sinon';
+import {
+	ClassicEditor,
+	Clipboard,
+	Paragraph,
+	Undo,
+	Typing,
+	global,
+	_getModelData as getData,
+	_setModelData as setData
+} from 'ckeditor5';
+import Mathematics from '../src/math.js';
+import AutoMath from '../src/automath.js';
 
 describe( 'AutoMath - integration', () => {
 	let editorElement: HTMLDivElement, editor: ClassicEditor;
@@ -19,6 +22,7 @@ describe( 'AutoMath - integration', () => {
 
 		return ClassicEditor
 			.create( editorElement, {
+				licenseKey: 'GPL',
 				plugins: [ Mathematics, AutoMath, Typing, Paragraph ],
 				math: {
 					engine: ( equation, element, display ) => {
@@ -75,7 +79,7 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>[<mathtex display="true" equation="x^2" type="script"></mathtex>]</paragraph>'
+				'[<mathtex-display display="true" equation="x^2" type="script"></mathtex-display>]'
 			);
 		} );
 
@@ -90,7 +94,7 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>[<mathtex display="false" equation="x^2" type="script"></mathtex>]</paragraph>'
+				'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
 			);
 		} );
 
@@ -118,7 +122,7 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>[<mathtex display="true" equation="x^2" type="script"></mathtex>]</paragraph>'
+				'[<mathtex-display display="true" equation="x^2" type="script"></mathtex-display>]'
 			);
 		} );
 
@@ -129,7 +133,9 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>Fo[<mathtex display="true" equation="x^2" type="script"></mathtex>]r</paragraph>'
+				'<paragraph>Fo</paragraph>' +
+				'[<mathtex-display display="true" equation="x^2" type="script"></mathtex-display>]' +
+				'<paragraph>r</paragraph>'
 			);
 		} );
 
@@ -140,9 +146,9 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>Foo ' +
-				'[<mathtex display="true" equation="x^2" type="script"></mathtex>]' +
-				'Bar</paragraph>'
+				'<paragraph>Foo </paragraph>' +
+				'[<mathtex-display display="true" equation="x^2" type="script"></mathtex-display>]' +
+				'<paragraph>Bar</paragraph>'
 			);
 		} );
 
@@ -153,9 +159,9 @@ describe( 'AutoMath - integration', () => {
 			clock.tick( 100 );
 
 			expect( getData( editor.model ) ).to.equal(
-				'<paragraph>Foo ' +
-				'[<mathtex display="true" equation="x^2" type="script"></mathtex>]' +
-				' Baz</paragraph>'
+				'<paragraph>Foo </paragraph>' +
+				'[<mathtex-display display="true" equation="x^2" type="script"></mathtex-display>]' +
+				'<paragraph> Baz</paragraph>'
 			);
 		} );
 
@@ -175,6 +181,9 @@ describe( 'AutoMath - integration', () => {
 		editor.editing.view.document.fire( 'paste', {
 			dataTransfer: createDataTransfer( { 'text/html': html } ),
 			preventDefault() {
+				return undefined;
+			},
+			stopPropagation() {
 				return undefined;
 			}
 		} );

@@ -1,6 +1,6 @@
 {
   "name": "@isaul32/ckeditor5-math",
-  "version": "43.2.0",
+  "version": "49.0.0",
   "description": "Math feature for CKEditor 5.",
   "keywords": [
     "ckeditor",
@@ -9,97 +9,70 @@
     "ckeditor5-feature",
     "ckeditor5-plugin",
     "ckeditor5-math",
-    "katex"
+    "katex",
+    "mathjax"
   ],
-  "main": "src/index.ts",
-  "dependencies": {
-    "ckeditor5": "43.2.0"
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./index.css": "./dist/index.css",
+    "./*": "./dist/*",
+    "./browser/*": "./dist/browser/*",
+    "./package.json": "./package.json"
   },
-  "devDependencies": {
-    "@ckeditor/ckeditor5-autoformat": "43.2.0",
-    "@ckeditor/ckeditor5-basic-styles": "43.2.0",
-    "@ckeditor/ckeditor5-block-quote": "43.2.0",
-    "@ckeditor/ckeditor5-code-block": "43.2.0",
-    "@ckeditor/ckeditor5-core": "43.2.0",
-    "@ckeditor/ckeditor5-editor-classic": "43.2.0",
-    "@ckeditor/ckeditor5-essentials": "43.2.0",
-    "@ckeditor/ckeditor5-heading": "43.2.0",
-    "@ckeditor/ckeditor5-image": "43.2.0",
-    "@ckeditor/ckeditor5-indent": "43.2.0",
-    "@ckeditor/ckeditor5-inspector": "4.1.0",
-    "@ckeditor/ckeditor5-link": "43.2.0",
-    "@ckeditor/ckeditor5-list": "43.2.0",
-    "@ckeditor/ckeditor5-media-embed": "43.2.0",
-    "@ckeditor/ckeditor5-package-tools": "^1.1.0",
-    "@ckeditor/ckeditor5-paragraph": "43.2.0",
-    "@ckeditor/ckeditor5-table": "43.2.0",
-    "@ckeditor/ckeditor5-theme-lark": "43.2.0",
-    "@ckeditor/ckeditor5-upload": "43.2.0",
-    "@types/chai": "^4.3.13",
-    "@types/mocha": "^10.0.6",
-    "@types/sinon": "^17.0.3",
-    "@typescript-eslint/eslint-plugin": "^7.2.0",
-    "@typescript-eslint/parser": "^7.2.0",
-    "eslint": "^8.57.0",
-    "eslint-config-ckeditor5": "^7.1.0",
-    "http-server": "^14.1.0",
-    "husky": "^4.2.5",
-    "lint-staged": "^10.2.6",
-    "stylelint": "^13.13.1",
-    "stylelint-config-ckeditor5": ">=7.1.0",
-    "typescript": "^5.4.2"
-  },
-  "engines": {
-    "node": ">=18.0.0",
-    "npm": ">=5.7.1"
-  },
+  "sideEffects": [
+    "*.css"
+  ],
   "author": "Sauli Anto",
   "license": "ISC",
   "bugs": "https://github.com/isaul32/ckeditor5-math/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/isaul32/ckeditor5-math.git"
+    "url": "git+https://github.com/isaul32/ckeditor5-math.git"
   },
   "files": [
-    "lang",
-    "src/**/*.js",
-    "src/**/*.d.ts",
-    "build",
-    "theme",
+    "dist",
     "ckeditor5-metadata.json",
     "CHANGELOG.md"
   ],
+  "peerDependencies": {
+    "@ckeditor/ckeditor5-core": ">=47.0.0 || ^0.0.0-nightly",
+    "ckeditor5": ">=47.0.0 || ^0.0.0-nightly"
+  },
+  "devDependencies": {
+    "@ckeditor/ckeditor5-core": "49.2.0",
+    "@ckeditor/ckeditor5-inspector": "^5.0.4",
+    "@types/sinon": "^22.0.2",
+    "@typescript-eslint/parser": "^8.60.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "ckeditor5": "49.2.0",
+    "eslint": "^10.0.0",
+    "eslint-config-ckeditor5": "^23.0.0",
+    "eslint-plugin-ckeditor5-rules": "^23.0.0",
+    "globals": "^16.1.0",
+    "katex": "^0.19.1",
+    "playwright": "^1.52.0",
+    "sinon": "^22.1.0",
+    "typescript": "5.8.3",
+    "vite": "^8.1.2",
+    "vite-plugin-svgo": "^3.0.2",
+    "vitest": "^5.1.2"
+  },
   "scripts": {
-    "ts:build": "tsc -p ./tsconfig.release.json",
-    "ts:clear": "npx rimraf \"src/**/*.@(js|d.ts)\"",
-    "dll:build": "ckeditor5-package-tools dll:build",
-    "dll:serve": "http-server ./ -o sample/dll.html",
-    "lint": "eslint --quiet --ext .ts src/",
-    "lint:fix": "eslint --quiet --fix --ext .ts src/",
-    "stylelint": "stylelint --quiet --allow-empty-input 'theme/**/*.css'",
-    "test": "ckeditor5-package-tools test",
-    "prepare": "yarn run dll:build",
-    "prepublishOnly": "yarn run ts:build && ckeditor5-package-tools export-package-as-javascript",
-    "postpublish": "yarn run ts:clear && ckeditor5-package-tools export-package-as-typescript",
-    "start": "ckeditor5-package-tools start"
-  },
-  "lint-staged": {
-    "**/*.ts": [
-      "eslint --quiet"
-    ],
-    "**/*.css": [
-      "stylelint --quiet --allow-empty-input"
-    ]
-  },
-  "eslintIgnore": [
-    "node_modules/**",
-    "packages/*/node_modules/**",
-    "packages/*/build/**",
-    "packages/*/src/lib/**"
-  ],
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
-    }
+    "start": "vite",
+    "build": "npm run build:types && npm run build:npm && npm run build:browser",
+    "build:npm": "vite build --mode npm",
+    "build:browser": "vite build --mode browser",
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism --browser.headless=false",
+    "lint": "eslint",
+    "prepublishOnly": "npm run build"
   }
 }

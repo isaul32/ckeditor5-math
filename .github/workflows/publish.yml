@@ -1,0 +1,34 @@
+name: Publish to npm
+
+# Publishes the package when a GitHub release is published.
+# Uses npm trusted publishing (OIDC): configure this repository and workflow as a
+# trusted publisher in the package settings on npmjs.com. No npm token is needed.
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+
+      # `prepublishOnly` runs the build.
+      - run: npm publish --access public

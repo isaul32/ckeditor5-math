@@ -1,15 +1,17 @@
-import type { Editor } from 'ckeditor5/src/core';
-import type {
-	Element as CKElement,
-	DocumentSelection
-} from 'ckeditor5/src/engine';
-import { BalloonPanelView } from 'ckeditor5/src/ui';
-import { CKEditorError, type PositioningFunction } from 'ckeditor5/src/utils';
-import type { KatexOptions, MathJax2, MathJax3 } from './typings-external';
+import {
+	BalloonPanelView,
+	CKEditorError,
+	global,
+	type Editor,
+	type ModelElement,
+	type ModelDocumentSelection,
+	type PositioningFunction
+} from 'ckeditor5';
+import type { Katex, KatexOptions, MathJax2, MathJax3 } from './typings-external.js';
 
 export function getSelectedMathModelWidget(
-	selection: DocumentSelection
-): null | CKElement {
+	selection: ModelDocumentSelection
+): null | ModelElement {
 	const selectedElement = selection.getSelectedElement();
 
 	if (
@@ -23,12 +25,11 @@ export function getSelectedMathModelWidget(
 	return null;
 }
 
-// Simple MathJax 3 version check
+// Simple MathJax 3+ version check (MathJax 4 shares the same promise based API).
 export function isMathJaxVersion3( MathJax: unknown ): MathJax is MathJax3 {
 	return (
 		MathJax != null && typeof MathJax == 'object' && 'version' in MathJax && typeof MathJax.version == 'string' &&
-		MathJax.version.split( '.' ).length === 3 &&
-		MathJax.version.split( '.' )[ 0 ] === '3'
+		Number( MathJax.version.split( '.' )[ 0 ] ) >= 3
 	);
 }
 
@@ -89,7 +90,13 @@ export async function renderEquation(
 	previewClassName: Array<string> = [],
 	katexRenderOptions: KatexOptions = {}
 ): Promise<void> {
-	if ( engine == 'mathjax' ) {
+	// Read the engines from `window` so that a missing (e.g. not yet lazy loaded) engine
+	// does not throw a `ReferenceError` and falls through to the lazy load branch instead.
+	// `window.MathJax` may also be a plain configuration object before MathJax itself is loaded.
+	const MathJax = global.window.MathJax;
+	const katex = ( global.window as { katex?: Katex } ).katex;
+
+	if ( engine == 'mathjax' && ( isMathJaxVersion3( MathJax ) || isMathJaxVersion2( MathJax ) ) ) {
 		if ( isMathJaxVersion3( MathJax ) ) {
 			selectRenderMode(
 				element,
@@ -128,21 +135,18 @@ export async function renderEquation(
 				}
 			);
 		}
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-	} else if ( engine === 'katex' ) {
+	} else if ( engine === 'katex' && katex != null ) {
 		selectRenderMode(
 			element,
 			preview,
 			previewUid,
 			previewClassName,
 			el => {
-				if ( katex ) {
-					katex.render( equation, el, {
-						throwOnError: false,
-						displayMode: display,
-						...katexRenderOptions
-					} );
-				}
+				katex.render( equation, el, {
+					throwOnError: false,
+					displayMode: display,
+					...katexRenderOptions
+				} );
 				if ( preview ) {
 					moveAndScaleElement( element, el );
 					el.style.visibility = 'visible';
@@ -246,6 +250,7 @@ function selectRenderMode(
 
 function renderMathJax3( equation: string, element: HTMLElement, display: boolean, cb: () => void ) {
 	let promiseFunction: undefined | ( ( input: string, options: { display: boolean } ) => Promise<HTMLElement> ) = undefined;
+	const MathJax = global.window.MathJax;
 	if ( !isMathJaxVersion3( MathJax ) ) {
 		return;
 	}
@@ -267,6 +272,7 @@ function renderMathJax3( equation: string, element: HTMLElement, display: boolea
 }
 
 function renderMathJax2( equation: string, element: HTMLElement, display?: boolean ) {
+	const MathJax = global.window.MathJax;
 	if ( isMathJaxVersion2( MathJax ) ) {
 		if ( display ) {
 			element.innerHTML = '\\[' + equation + '\\]';

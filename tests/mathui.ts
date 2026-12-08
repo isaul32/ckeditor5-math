@@ -1,20 +1,18 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
-/* globals document, Event  */
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import sinon, { type SinonSpy } from 'sinon';
+import {
+	ClassicEditor,
+	ClickObserver,
+	ContextualBalloon,
+	ButtonView,
+	View,
+	Paragraph,
+	keyCodes,
+	_setModelData as setModelData
+} from 'ckeditor5';
 
-import ClassicEditor from '@ckeditor/ckeditor5-editor-classic/src/classiceditor.js';
-import { keyCodes } from '@ckeditor/ckeditor5-utils/src/keyboard.js';
-import { setData as setModelData } from '@ckeditor/ckeditor5-engine/src/dev-utils/model.js';
-
-import MathUI from '../src/mathui';
-import MainFormView from '../src/ui/mainformview';
-import ContextualBalloon from '@ckeditor/ckeditor5-ui/src/panel/balloon/contextualballoon.js';
-import ButtonView from '@ckeditor/ckeditor5-ui/src/button/buttonview.js';
-import View from '@ckeditor/ckeditor5-ui/src/view.js';
-import Paragraph from '@ckeditor/ckeditor5-paragraph/src/paragraph.js';
-
-import ClickObserver from '@ckeditor/ckeditor5-engine/src/view/observer/clickobserver.js';
-import { expect } from 'chai';
-import type { SinonSpy } from 'sinon';
+import MathUI from '../src/mathui.js';
+import MainFormView from '../src/ui/mainformview.js';
 
 describe( 'MathUI', () => {
 	let editorElement: HTMLDivElement;
@@ -30,6 +28,7 @@ describe( 'MathUI', () => {
 
 		return ClassicEditor
 			.create( editorElement, {
+				licenseKey: 'GPL',
 				plugins: [ MathUI, Paragraph ],
 				math: {
 					engine: ( equation, element, display ) => {
@@ -93,7 +92,7 @@ describe( 'MathUI', () => {
 				expect( mathButton.isEnabled ).to.be.true;
 
 				command.isEnabled = false;
-				command.value = undefined;
+				command.value = null;
 
 				expect( mathButton.isEnabled ).to.be.false;
 			} );
@@ -139,38 +138,39 @@ describe( 'MathUI', () => {
 
 		it( 'should add #mainFormView to the balloon and attach the balloon to the selection when text fragment is selected', () => {
 			setModelData( editor.model, '<paragraph>f[o]o</paragraph>' );
-			const selectedRange = editorElement.ownerDocument.getSelection()?.getRangeAt( 0 );
 
 			mathUIFeature._showUI();
 
 			expect( balloon.visibleView ).to.equal( formView );
-			sinon.assert.calledWithExactly( balloonAddSpy, {
-				view: formView,
-				position: {
-					target: selectedRange
-				}
-			} );
+			sinon.assert.calledOnce( balloonAddSpy );
+
+			const { view, position } = balloonAddSpy.firstCall.args[ 0 ];
+
+			expect( view ).to.equal( formView );
+			expect( position.target ).to.be.instanceOf( Range );
+			expect( position.positions ).to.have.length( 3 );
 		} );
 
 		it( 'should add #mainFormView to the balloon and attach the balloon to the selection when selection is collapsed', () => {
 			setModelData( editor.model, '<paragraph>f[]oo</paragraph>' );
-			const selectedRange = editorElement.ownerDocument.getSelection()?.getRangeAt( 0 );
 
 			mathUIFeature._showUI();
 
 			expect( balloon.visibleView ).to.equal( formView );
-			sinon.assert.calledWithExactly( balloonAddSpy, {
-				view: formView,
-				position: {
-					target: selectedRange
-				}
-			} );
+			sinon.assert.calledOnce( balloonAddSpy );
+
+			const { view, position } = balloonAddSpy.firstCall.args[ 0 ];
+
+			expect( view ).to.equal( formView );
+			expect( position.target ).to.be.instanceOf( Range );
+			expect( position.positions ).to.have.length( 3 );
 		} );
 
 		it( 'should disable #mainFormView element when math command is disabled', () => {
 			setModelData( editor.model, '<paragraph>f[o]o</paragraph>' );
 
 			mathUIFeature._showUI();
+			formView!.equation = 'x^2';
 
 			const command = editor.commands.get( 'math' )!;
 
@@ -428,10 +428,10 @@ describe( 'MathUI', () => {
 				it( 'should execute math command on mainFormView#submit event', () => {
 					const executeSpy = sinon.spy( editor, 'execute' );
 
-					formView!.mathInputView.value = 'x^2';
+					formView!.equation = 'x^2';
 					expect( formView!.mathInputView.fieldView.element!.value ).to.equal( 'x^2' );
+					expect( formView!.saveButtonView.isEnabled ).to.be.true;
 
-					formView!.mathInputView.fieldView.element!.value = 'x^2';
 					formView!.fire( 'submit' );
 
 					expect( executeSpy.calledOnce ).to.be.true;

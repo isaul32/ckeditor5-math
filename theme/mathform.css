@@ -27,6 +27,7 @@
 }
 
 .ck-math-tex.ck-placeholder::before {
+	/* eslint-disable-next-line css/no-important -- Must win over the editor placeholder styles. */
 	display: none !important;
 }
 

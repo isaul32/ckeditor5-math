@@ -1,8 +1,40 @@
 # Changelog
 
-## Current
+## [49.0.0](https://github.com/isaul32/ckeditor5-math/compare/v43.2.0...v49.0.0) (unreleased)
 
--   Add latest changes here
+**Breaking changes** – this release supports only the CKEditor 5
+[new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/migration-to-new-installation-methods.html)
+and requires CKEditor 5 v47.0.0 or newer. See "Migrating from 43.x and older" in the README.
+
+-   Migrate to the new installation methods (fixes
+    [#143](https://github.com/isaul32/ckeditor5-math/issues/143),
+    [#156](https://github.com/isaul32/ckeditor5-math/issues/156)). Based on the work in
+    [#151](https://github.com/isaul32/ckeditor5-math/pull/151) and
+    [#158](https://github.com/isaul32/ckeditor5-math/pull/158).
+    -   All imports come from the `ckeditor5` package. Uses the renamed engine API of v47+
+        (`ModelLivePosition`, `ModelElement`, `ViewDowncastWriter`, …) and the `IconCheck` / `IconCancel` icons.
+    -   Import the plugins from the package entry point: `import { Math, AutoformatMath } from '@isaul32/ckeditor5-math'`.
+    -   The package ships a compiled ES module, type definitions, `index.css` and browser builds (ESM and UMD) in `dist/`.
+        The stylesheet must be imported separately: `import '@isaul32/ckeditor5-math/index.css'`.
+    -   `ckeditor5` is now a peer dependency, which avoids the `ckeditor-duplicated-modules` error
+        ([#144](https://github.com/isaul32/ckeditor5-math/issues/144),
+        [#147](https://github.com/isaul32/ckeditor5-math/issues/147),
+        [#152](https://github.com/isaul32/ckeditor5-math/issues/152)).
+    -   Removed the DLL build.
+    -   The entry point also exports `AutoMath`, `MathEditing`, `MathUI`, `MathCommand` and the `KatexOptions` type,
+        and the plugins and the `math` command are registered in `PluginsMap` / `CommandsMap` for typed `editor.plugins.get()`.
+-   Fix `MathJax is not defined` / `katex is not defined` errors when the engine is loaded lazily with `lazyLoad`
+    ([#146](https://github.com/isaul32/ckeditor5-math/issues/146),
+    [#148](https://github.com/isaul32/ckeditor5-math/pull/148)).
+-   Lazy loading also works when `window.MathJax` is only a configuration object before MathJax is loaded.
+-   Support MathJax 4 (tested with 4.1.3).
+-   Fix automatic conversion of pasted TeX (`\[...\]`, `\(...\)`), which has not worked since CKEditor 5 v27,
+    by listening to `ClipboardPipeline#inputTransformation`
+    ([#154](https://github.com/isaul32/ckeditor5-math/pull/154)).
+-   Fix the save button staying disabled when an existing equation is opened for editing.
+-   Fix class fields shadowing CKEditor observable properties when compiled for ES2022+ (`useDefineForClassFields: false`).
+-   Tooling: Vite, Vitest (browser mode), ESLint 10 flat config, npm instead of Yarn, GitHub Actions CI
+    (tested against CKEditor 5 v47.0.0 and latest) and npm trusted publishing.
 
 ## [43.2.0](https://github.com/isaul32/ckeditor5-math/compare/v43.1.2...v43.2.0) (2024-10-14)
 
