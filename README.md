@@ -23,6 +23,7 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   [Paste support](#paste-support)
     -   [From plain text](#from-plain-text)
 -   [Autoformat support](#autoformat-support)
+-   [Markdown support](#markdown-support)
 -   [Development](#development)
 
 ## Features
@@ -38,6 +39,7 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   Paste support
     -   from plain text
 -   Autoformat support
+-   Markdown support (`$...$` and `$$...$$`)
 -   Translations to 13 languages
 
 ## Demos
@@ -47,6 +49,7 @@ The demos are built from the latest source code and published on [GitHub Pages](
 -   [Classic editor with MathJax](https://isaul32.github.io/ckeditor5-math/classic-mathjax/)
 -   [Classic editor with KaTeX](https://isaul32.github.io/ckeditor5-math/classic-katex/)
 -   [Balloon block editor with KaTeX](https://isaul32.github.io/ckeditor5-math/balloon-block-katex/)
+-   [Markdown editor with KaTeX](https://isaul32.github.io/ckeditor5-math/markdown-katex/)
 
 ## Screenshots
 
@@ -284,6 +287,43 @@ ClassicEditor.create( element, {
 	plugins: [ /* ... */ Autoformat, Math, AutoformatMath ]
 } );
 ```
+
+## Markdown support
+
+With the [Markdown](https://ckeditor.com/docs/ckeditor5/latest/features/markdown.html) plugin of CKEditor 5, the editor
+loads and saves Markdown instead of HTML. Add the `MathMarkdown` plugin to load and save the equations too:
+
+```js
+import { ClassicEditor, Markdown } from 'ckeditor5';
+import { Math, MathMarkdown } from '@isaul32/ckeditor5-math';
+
+ClassicEditor.create( element, {
+	plugins: [ Markdown, /* ... */ Math, MathMarkdown ]
+} );
+```
+
+Equations are written in the syntax of Pandoc, GitHub and many other Markdown tools:
+
+```markdown
+The solutions of $ax^2+bx+c=0$ are $x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}$.
+
+$$
+\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}
+$$
+```
+
+-   An inline equation is `$...$` on one line. The opening `$` must not be followed by a space, and the closing `$` must
+    not follow a space or be followed by a digit, so `it costs $5 or $10` is not an equation.
+-   A display equation is `$$...$$`. The editor saves it on lines of its own, also in block quotes.
+-   The TeX of an equation is not processed as Markdown, so `_`, `*` and `\` stay as they are.
+-   Dollar signs in code spans and fenced code blocks are not equations. Other dollar signs that are not equations are
+    saved as `\$`.
+
+Known limitations:
+
+-   Display equations can't be in list items, as in HTML. A display equation in a list item is moved out of the list.
+-   Indented code blocks are not detected, so use fenced code blocks for code with dollar signs.
+-   Pasting Markdown with the `PasteFromMarkdownExperimental` plugin doesn't convert the equations.
 
 ## Development
 
