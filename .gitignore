@@ -4,6 +4,7 @@ npm-debug.log*
 
 node_modules/
 dist/
+dist-demos/
 coverage/
 .vitest/
 

@@ -38,17 +38,23 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
     -   from plain text
 -   Autoformat support
 
-# Demos
+## Demos
 
--   [Classic editor with MathJax](https://jsfiddle.net/isaul32/qktj9h7x/)
--   [Classic editor with KaTex](https://jsfiddle.net/isaul32/3wjrkLdv/)
--   [Balloon block editor with KaTex](https://jsfiddle.net/isaul32/q01mu8kp/)
+The demos are built from the latest source code and published on [GitHub Pages](https://isaul32.github.io/ckeditor5-math/):
+
+-   [Classic editor with MathJax](https://isaul32.github.io/ckeditor5-math/classic-mathjax/)
+-   [Classic editor with KaTeX](https://isaul32.github.io/ckeditor5-math/classic-katex/)
+-   [Balloon block editor with KaTeX](https://isaul32.github.io/ckeditor5-math/balloon-block-katex/)
 
 ## Screenshots
 
-![Screenshot 1](/screenshots/1.png?raw=true "Screenshot 1")
+The screenshots are taken from the demos when they are published.
 
-![Screenshot 2](/screenshots/2.png?raw=true "Screenshot 2")
+![Classic editor with KaTeX: editing an equation](https://isaul32.github.io/ckeditor5-math/screenshots/classic-katex.png "Classic editor with KaTeX")
+
+![Classic editor with MathJax: editing a chemical equation](https://isaul32.github.io/ckeditor5-math/screenshots/classic-mathjax.png "Classic editor with MathJax")
+
+![Balloon block editor with KaTeX: block toolbar](https://isaul32.github.io/ckeditor5-math/screenshots/balloon-block-katex.png "Balloon block editor with KaTeX")
 
 ## Requirements
 
@@ -264,8 +270,7 @@ My solution for this is use rendering element outside of CKEditor DOM and place 
 Contributions, improvements and bug fixes are welcome. To aid in this, try out
 our developer environment w/ live reload support and [CKEditor 5 inspector].
 
-![Development environment](/screenshots/development-environment.png?raw=true "Screenshot of
-development environment")
+![Development environment](https://isaul32.github.io/ckeditor5-math/screenshots/development-environment.png "Screenshot of development environment")
 
 To enter a development loop with hot reload support (Node.js 22.12 or newer; CI uses the version in `.nvmrc`):
 
@@ -285,5 +290,9 @@ Other useful scripts:
 -   `npm run lint` and `npm run typecheck` – static checks.
 -   `npm run test:coverage` – runs the tests and writes a coverage report to `coverage/`.
 -   `npm run build` – builds the `dist/` folder (ES module, type definitions, CSS and browser builds).
+-   `npm run demos` – serves the demo site (`demos/`) with hot reload. `npm run build:demos` builds it to
+    `dist-demos/`, and `npm run screenshots` then takes the README screenshots from the built site to
+    `dist-demos/screenshots/`. The "Demos" GitHub workflow does both and publishes the site on GitHub Pages
+    on every push to `master`.
 
 [ckeditor 5 inspector]: https://ckeditor.com/docs/ckeditor5/latest/framework/guides/development-tools.html#ckeditor-5-inspector

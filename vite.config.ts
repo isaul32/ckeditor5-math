@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve, isAbsolute, extname } from 'node:path';
 import { defineConfig, mergeConfig, type ViteUserConfig } from 'vitest/config';
 import svg from 'vite-plugin-svgo';
@@ -7,7 +8,8 @@ import pkgJson from './package.json' with { type: 'json' };
 /**
  * This configuration uses Vite's "mode" to differentiate between builds. By default only the shared
  * configuration is used (development server and Vitest). With "--mode npm" the configuration for the
- * npm (ESM) build is merged in, and with "--mode browser" the configuration for the browser bundles.
+ * npm (ESM) build is merged in, with "--mode browser" the configuration for the browser bundles, and with
+ * "--mode demos" the configuration of the demo site published on GitHub Pages.
  */
 export default defineConfig( ( { mode } ) => {
 	const entry = resolve( import.meta.dirname, 'src/index.ts' );
@@ -123,9 +125,42 @@ export default defineConfig( ( { mode } ) => {
 		}
 	};
 
+	/**
+	 * Settings of the demo site (`demos/`), which is published on GitHub Pages.
+	 */
+	const demosRoot = resolve( import.meta.dirname, 'demos' );
+	const mathJaxPackage = JSON.parse(
+		readFileSync( resolve( import.meta.dirname, 'node_modules/mathjax/package.json' ), 'utf8' )
+	) as { version: string };
+
+	const demosConfig: ViteUserConfig = {
+		root: demosRoot,
+		// Relative URLs, so that the site works in any subdirectory (e.g. https://<user>.github.io/<repo>/).
+		base: './',
+		define: {
+			// The demos load the same MathJax version from a CDN as the tests use.
+			__MATHJAX_VERSION__: JSON.stringify( mathJaxPackage.version )
+		},
+		build: {
+			outDir: resolve( import.meta.dirname, 'dist-demos' ),
+			emptyOutDir: true,
+			// CKEditor 5 alone is larger than the default limit.
+			chunkSizeWarningLimit: 2000,
+			rolldownOptions: {
+				input: {
+					'index': resolve( demosRoot, 'index.html' ),
+					'classic-katex': resolve( demosRoot, 'classic-katex/index.html' ),
+					'classic-mathjax': resolve( demosRoot, 'classic-mathjax/index.html' ),
+					'balloon-block-katex': resolve( demosRoot, 'balloon-block-katex/index.html' )
+				}
+			}
+		}
+	};
+
 	const BUILD_SETTINGS: Record<string, ViteUserConfig> = {
 		npm: npmConfig,
-		browser: browserConfig
+		browser: browserConfig,
+		demos: demosConfig
 	};
 
 	return mergeConfig(

@@ -9,6 +9,7 @@ export default defineConfig( [
 		name: 'Ignored files config',
 		ignores: [
 			'dist/**',
+			'dist-demos/**',
 			'coverage/**'
 		]
 	},
@@ -36,6 +37,25 @@ export default defineConfig( [
 			'ckeditor5-rules/require-file-extensions-in-imports': [ 'error', {
 				extensions: [ '.ts', '.js', '.json' ]
 			} ]
+		}
+	},
+	{
+		// The rules for the CSS shipped with CKEditor 5 packages do not apply to the demo site.
+		name: 'Demo site CSS config',
+		files: [ 'demos/**/*.css' ],
+		rules: {
+			'css/prefer-logical-properties': 'off',
+			'css/use-baseline': 'off',
+			'ckeditor5-rules/no-disallowed-color-formats': 'off'
+		}
+	},
+	{
+		name: 'Node.js scripts config',
+		files: [ 'scripts/**' ],
+		languageOptions: {
+			globals: {
+				...globals.node
+			}
 		}
 	}
 ] );
