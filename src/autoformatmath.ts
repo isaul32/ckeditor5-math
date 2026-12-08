@@ -29,13 +29,14 @@ export default class AutoformatMath extends Plugin {
 					return false;
 				}
 
-				command.display = true;
-
 				// Wait until selection is removed.
 				global.window.setTimeout(
 					() => {
 						const mathUIInstance = editor.plugins.get( 'MathUI' );
 						if ( mathUIInstance instanceof MathUI ) {
+							// Set the display mode only now: the command is refreshed (and the mode reset)
+							// after every model change, including the removal of the typed delimiter.
+							command.display = true;
 							mathUIInstance._showUI();
 						}
 					},

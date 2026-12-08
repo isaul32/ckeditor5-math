@@ -8,6 +8,7 @@ import {
 	View,
 	Paragraph,
 	keyCodes,
+	_getModelData as getModelData,
 	_setModelData as setModelData
 } from 'ckeditor5';
 
@@ -400,6 +401,30 @@ describe( 'MathUI', () => {
 			} );
 		} );
 
+		describe( 'clicking an equation', () => {
+			it( 'should show the UI when an equation is selected', () => {
+				const spy = sinon.spy( mathUIFeature, '_showUI' );
+				setModelData( editor.model,
+					'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+				);
+
+				editor.editing.view.document.fire( 'click', { preventDefault() {}, stopPropagation() {} } );
+
+				expect( spy.calledOnce ).to.be.true;
+				expect( balloon.visibleView ).to.equal( formView );
+				expect( formView!.equation ).to.equal( 'x^2' );
+			} );
+
+			it( 'should not show the UI when text is selected', () => {
+				const spy = sinon.spy( mathUIFeature, '_showUI' );
+				setModelData( editor.model, '<paragraph>f[o]o</paragraph>' );
+
+				editor.editing.view.document.fire( 'click', { preventDefault() {}, stopPropagation() {} } );
+
+				expect( spy.called ).to.be.false;
+			} );
+		} );
+
 		describe( 'math form view', () => {
 			it( 'should mark the editor UI as focused when the #formView is focused', () => {
 				mathUIFeature._showUI();
@@ -461,6 +486,32 @@ describe( 'MathUI', () => {
 					formView!.keystrokes.press( keyEvtData );
 
 					expect( balloon.visibleView ).to.be.null;
+				} );
+
+				it( 'should remove the form and keep the equation selected on mainFormView#cancel if math command has a value', () => {
+					setModelData( editor.model,
+						'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+					);
+					mathUIFeature._showUI();
+					formView!.fire( 'cancel' );
+
+					expect( balloon.hasView( formView! ) ).to.be.false;
+					expect( editor.model.document.selection.getSelectedElement()!.name ).to.equal( 'mathtex-inline' );
+				} );
+
+				it( 'should update the selected equation on mainFormView#submit', () => {
+					setModelData( editor.model,
+						'<paragraph>[<mathtex-inline display="false" equation="x^2" type="span"></mathtex-inline>]</paragraph>'
+					);
+					mathUIFeature._showUI();
+
+					formView!.equation = 'y^2';
+					formView!.fire( 'submit' );
+
+					expect( getModelData( editor.model ) ).to.equal(
+						'<paragraph><mathtex-inline display="false" equation="y^2" type="span"></mathtex-inline>[]</paragraph>'
+					);
+					expect( balloon.hasView( formView! ) ).to.be.false;
 				} );
 
 				it( 'should blur math input element before hiding the view', () => {
