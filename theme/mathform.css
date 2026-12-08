@@ -41,6 +41,9 @@
 	/* Scroll long equations instead of stretching the form out of the viewport. */
 	max-inline-size: min(40em, 80vi);
 	overflow: auto hidden;
+
+	/* Room for the parts of tall equations that would otherwise be clipped. */
+	padding-block: 0.25em;
 }
 
 .ck-math-tex.ck-placeholder::before {
