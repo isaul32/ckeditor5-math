@@ -13,6 +13,9 @@ import {
 	_setModelData as setModelData
 } from 'ckeditor5';
 
+// The styles hide the balloon panel when it is not visible.
+import 'ckeditor5/ckeditor5.css';
+
 import MathUI from '../src/mathui.js';
 import MainFormView from '../src/ui/mainformview.js';
 
@@ -28,6 +31,12 @@ function expectedPositions() {
 		defaultPositions.northArrowSouthWest,
 		defaultPositions.northArrowSouthEast
 	];
+}
+
+async function waitForFrames( count: number ) {
+	for ( let i = 0; i < count; i++ ) {
+		await new Promise( resolve => requestAnimationFrame( resolve ) );
+	}
 }
 
 describe( 'MathUI', () => {
@@ -225,6 +234,49 @@ describe( 'MathUI', () => {
 			mathUIFeature._showUI();
 
 			expect( balloon.view.position ).to.match( /^arrow_n/ );
+		} );
+
+		it( 'should keep the form above the equation when the form grows', async () => {
+			( balloon.view.attachTo as SinonStub ).restore();
+			( balloon.view.pin as SinonStub ).restore();
+
+			Object.assign( editor.ui.element!.style, { position: 'fixed', left: '0', bottom: '0', width: '400px' } );
+			setModelData( editor.model,
+				'<paragraph>[<mathtex-inline display="false" equation="x^2" type="script"></mathtex-inline>]</paragraph>'
+			);
+
+			mathUIFeature._showUI();
+
+			// E.g. a preview of a long equation.
+			formView!.element!.style.paddingBottom = '100px';
+			await waitForFrames( 2 );
+
+			const equationElement = editor.editing.view.domConverter.mapViewToDom(
+				editor.editing.view.document.selection.getSelectedElement()!
+			)!;
+
+			expect( balloon.view.position ).to.match( /^arrow_s/ );
+			expect( balloon.view.element!.getBoundingClientRect().bottom )
+				.to.be.at.most( equationElement.getBoundingClientRect().top );
+		} );
+
+		it( 'should hide the preview while the balloon is hidden', async () => {
+			const previewEl = document.createElement( 'div' );
+			previewEl.id = formView!.mathView!.previewUid;
+			document.body.appendChild( previewEl );
+
+			setModelData( editor.model, '<paragraph>f[o]o</paragraph>' );
+			mathUIFeature._showUI();
+			balloon.view.isVisible = true;
+			await waitForFrames( 1 );
+
+			expect( previewEl.style.visibility ).to.equal( 'visible' );
+
+			// E.g. the equation was scrolled out of the view.
+			balloon.view.isVisible = false;
+			await waitForFrames( 1 );
+
+			expect( previewEl.style.visibility ).to.equal( 'hidden' );
 		} );
 
 		it( 'should disable #mainFormView element when math command is disabled', () => {

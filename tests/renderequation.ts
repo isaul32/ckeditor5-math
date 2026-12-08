@@ -220,5 +220,52 @@ describe( 'renderEquation()', () => {
 			expect( previewEl.querySelector( 'mjx-container' ) ).to.not.be.null;
 			expect( previewEl.style.visibility ).to.equal( 'visible' );
 		} );
+
+		// https://github.com/isaul32/ckeditor5-math/issues/145
+		it( 'does not show the preview when the element was removed before the rendering finished', async () => {
+			testWindow.MathJax = createMathJax3( '4.0.0' );
+
+			const rendering = renderEquation( 'x^2', element, 'mathjax', undefined, false, true, previewUid );
+			// E.g. the form was closed while MathJax was still rendering.
+			element.remove();
+			await rendering;
+			await flush();
+
+			const previewEl = document.getElementById( previewUid )!;
+
+			expect( previewEl.querySelector( 'mjx-container' ) ).to.not.be.null;
+			expect( previewEl.style.visibility ).to.equal( 'hidden' );
+		} );
+
+		// https://github.com/isaul32/ckeditor5-math/issues/138
+		it( 'follows the element when a scrollable container is scrolled', async () => {
+			testWindow.katex = {
+				render: ( equation: string, target: HTMLElement ) => {
+					target.textContent = equation;
+				}
+			};
+
+			const container = document.createElement( 'div' );
+			Object.assign( container.style, { height: '100px', overflow: 'auto' } );
+			element.style.marginTop = '150px';
+			container.appendChild( element );
+			container.appendChild( Object.assign( document.createElement( 'div' ), { style: 'height: 300px' } ) );
+			document.body.appendChild( container );
+
+			try {
+				await renderEquation( 'x^2', element, 'katex', undefined, false, true, previewUid );
+
+				const previewEl = document.getElementById( previewUid )!;
+				const scrolled = new Promise( resolve => container.addEventListener( 'scroll', resolve, { once: true } ) );
+
+				container.scrollTop = 100;
+				await scrolled;
+				await new Promise( resolve => requestAnimationFrame( resolve ) );
+
+				expect( parseFloat( previewEl.style.top ) ).to.be.closeTo( element.getBoundingClientRect().top + window.scrollY, 0.5 );
+			} finally {
+				container.remove();
+			}
+		} );
 	} );
 } );
