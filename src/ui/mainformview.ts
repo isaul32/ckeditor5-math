@@ -14,7 +14,7 @@ import {
 	type FocusableView,
 	FocusTracker,
 	KeystrokeHandler,
-	Locale
+	type Locale
 } from 'ckeditor5';
 import { extractDelimiters, hasDelimiters, type MathEngine } from '../utils.js';
 import MathView from './mathview.js';
@@ -42,7 +42,8 @@ export default class MainFormView extends View {
 	public previewEnabled: boolean;
 	public previewLabel?: LabelView;
 	public mathView?: MathView;
-	public override locale: Locale = new Locale();
+	// The locale given to the constructor. (The base class allows `undefined`.)
+	declare public locale: Locale;
 	public lazyLoad: undefined | ( () => Promise<void> );
 
 	constructor(
