@@ -67,6 +67,25 @@ describe( 'renderEquation()', () => {
 		} );
 	}
 
+	it( 'adds the MathJax stylesheet to the page after rendering', async () => {
+		const stylesheet = document.createElement( 'style' );
+		const mathJax = { ...createMathJax3( '4.0.0' ), chtmlStylesheet: vi.fn( () => stylesheet ) };
+		testWindow.MathJax = mathJax;
+
+		await renderEquation( 'x^2', element, 'mathjax', undefined, false );
+		await flush();
+		await renderEquation( 'y^2', element, 'mathjax', undefined, false );
+		await flush();
+
+		expect( mathJax.chtmlStylesheet ).toHaveBeenCalledTimes( 2 );
+		expect( stylesheet.parentNode ).to.equal( document.head );
+		expect( document.head.querySelectorAll( 'style' ) ).to.satisfy(
+			( styles: NodeListOf<HTMLStyleElement> ) => [ ...styles ].filter( style => style === stylesheet ).length === 1
+		);
+
+		stylesheet.remove();
+	} );
+
 	it( 'renders with MathJax 2 (Hub.Queue)', async () => {
 		const queue = vi.fn();
 		const mathJax = { Hub: { Queue: queue } };

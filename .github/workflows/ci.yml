@@ -38,4 +38,18 @@ jobs:
       - run: npm run build
 
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+
+      # The reference screenshots of the visual tests are made with the locked CKEditor 5 version,
+      # so they are compared only there.
+      - name: Test
+        run: npm test -- ${{ matrix.ckeditor != 'locked' && '--exclude tests/visual.ts' || '' }}
+
+      - name: Upload screenshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-attachments-${{ matrix.ckeditor }}
+          path: |
+            .vitest/attachments/
+            tests/__screenshots__/
+          if-no-files-found: ignore

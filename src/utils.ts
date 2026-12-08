@@ -250,14 +250,17 @@ function selectRenderMode(
 
 function renderMathJax3( equation: string, element: HTMLElement, display: boolean, cb: () => void ) {
 	let promiseFunction: undefined | ( ( input: string, options: { display: boolean } ) => Promise<HTMLElement> ) = undefined;
+	let stylesheetFunction: undefined | ( () => HTMLStyleElement ) = undefined;
 	const MathJax = global.window.MathJax;
 	if ( !isMathJaxVersion3( MathJax ) ) {
 		return;
 	}
 	if ( MathJax.tex2chtmlPromise ) {
 		promiseFunction = MathJax.tex2chtmlPromise;
+		stylesheetFunction = MathJax.chtmlStylesheet;
 	} else if ( MathJax.tex2svgPromise ) {
 		promiseFunction = MathJax.tex2svgPromise;
+		stylesheetFunction = MathJax.svgStylesheet;
 	}
 
 	if ( promiseFunction != null ) {
@@ -266,8 +269,20 @@ function renderMathJax3( equation: string, element: HTMLElement, display: boolea
 				element.removeChild( element.firstChild );
 			}
 			element.appendChild( node );
+			updateMathJaxStylesheet( stylesheetFunction );
 			cb();
 		} );
+	}
+}
+
+// Unlike `MathJax.typeset()`, the `tex2*Promise()` conversion functions do not add MathJax's CSS to
+// the page. The stylesheet also grows with every new character that is rendered, so it is updated
+// after each conversion and added to the page if it is not there yet.
+function updateMathJaxStylesheet( stylesheetFunction?: () => HTMLStyleElement ) {
+	const stylesheet = stylesheetFunction?.();
+
+	if ( stylesheet && !stylesheet.isConnected ) {
+		global.document.head.appendChild( stylesheet );
 	}
 }
 

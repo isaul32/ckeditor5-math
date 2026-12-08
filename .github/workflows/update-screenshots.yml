@@ -1,0 +1,41 @@
+name: Update screenshots
+
+# Run manually (Actions → Update screenshots → Run workflow) after an intentional visual change.
+# It regenerates the Linux reference screenshots of the visual tests and commits them to the
+# selected branch. Check the new images in the commit before merging.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Regenerate the Linux reference screenshots
+        run: |
+          rm -f tests/__screenshots__/visual.ts/*-linux.png
+          npm run test:update-screenshots
+
+      - name: Commit the changes
+        run: |
+          git add tests/__screenshots__
+          if git diff --cached --quiet; then
+            echo "The screenshots did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: Update Linux reference screenshots"
+          git push

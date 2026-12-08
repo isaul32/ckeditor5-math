@@ -3,7 +3,8 @@
 	align-items: flex-start;
 	flex-direction: row;
 	flex-wrap: nowrap;
-	padding: var(--ck-spacing-standard);
+	/* CKEditor 5 v49 replaced `--ck-spacing-standard` with `--ck-spacing-base`. */
+	padding: var(--ck-spacing-standard, var(--ck-spacing-base));
 
 	@media screen and (max-width: 600px) {
 		flex-wrap: wrap;
