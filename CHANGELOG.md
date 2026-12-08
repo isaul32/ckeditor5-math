@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+**Features**
+
+-   Load and save equations as `$...$` and `$$...$$` with the Markdown plugin of CKEditor 5, using the new
+    `MathMarkdown` plugin ([#71](https://github.com/isaul32/ckeditor5-math/issues/71)). See "Markdown support" in the
+    README and the new [Markdown demo](https://isaul32.github.io/ckeditor5-math/markdown-katex/).
+
 ## [49.1.0](https://github.com/isaul32/ckeditor5-math/compare/v49.0.0...v49.1.0) (2026-12-08)
 
 **Features**

@@ -10,23 +10,32 @@ import {
 	BlockToolbar,
 	Bold,
 	ClassicEditor,
+	Code,
+	CodeBlock,
 	Essentials,
 	Heading,
+	HtmlDataProcessor,
 	Italic,
 	Link,
 	List,
+	Markdown,
 	Paragraph,
 	type Editor,
 	type EditorConfig
 } from 'ckeditor5';
 import 'ckeditor5/ckeditor5.css';
-import { Math, AutoformatMath } from '../../src/index.js';
+import { Math, AutoformatMath, MathMarkdown } from '../../src/index.js';
 import type { MathJax3 } from '../../src/typings-external.js';
 import './demo.css';
 
 export interface DemoOptions {
 	editor: 'classic' | 'balloon-block';
 	engine: 'katex' | 'mathjax';
+
+	/**
+	 * Whether the editor data is Markdown (with the `Markdown` and `MathMarkdown` plugins) instead of HTML.
+	 */
+	markdown?: boolean;
 }
 
 type MathJaxGlobal = MathJax3 & {
@@ -62,17 +71,34 @@ const INITIAL_DATA = `
 	<span class="math-tex">\\[ \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\]</span>
 `;
 
-export async function createDemo( { editor: editorType, engine }: DemoOptions ): Promise<Editor> {
+const INITIAL_MARKDOWN = `## Equations in Markdown
+
+The solutions of $ax^2+bx+c=0$ are $x=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}$.
+Underscores and asterisks stay in the equations: $a_1 * b_2$.
+
+$$
+\\sum_{n=1}^{\\infty} \\frac{1}{n^2} = \\frac{\\pi^2}{6}
+$$
+
+> Display equations work in block quotes too:
+>
+> $$
+> \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}
+> $$
+
+Dollar signs that are not equations, like $5, are kept and escaped when saved. Code is not touched: \`$x$\`.
+`;
+
+export async function createDemo( { editor: editorType, engine, markdown = false }: DemoOptions ): Promise<Editor> {
 	const root = document.querySelector<HTMLElement>( '#demo' )!;
-	root.innerHTML = createLayout( editorType, engine );
+	root.innerHTML = createLayout( editorType, engine, markdown );
 
 	const render = await setUpEngine( engine );
 	const editorElement = root.querySelector<HTMLElement>( '#editor' )!;
-
 	const editor = await ( editorType == 'classic' ? ClassicEditor : BalloonEditor ).create( editorElement, {
-		...getEditorConfig( editorType ),
+		...getEditorConfig( editorType, markdown ),
 		licenseKey: 'GPL',
-		initialData: INITIAL_DATA,
+		initialData: markdown ? INITIAL_MARKDOWN : INITIAL_DATA,
 		math: {
 			engine,
 			lazyLoad: render.lazyLoad,
@@ -83,14 +109,27 @@ export async function createDemo( { editor: editorType, engine }: DemoOptions ):
 	demoWindow.editor = editor;
 
 	const preview = root.querySelector<HTMLElement>( '#preview' )!;
-	const data = root.querySelector<HTMLElement>( '#data' )!;
+	const data = root.querySelector<HTMLElement>( '#data' )! as HTMLElement & { value: string };
+	const htmlProcessor = new HtmlDataProcessor( editor.data.viewDocument );
 	let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
 	const update = () => {
-		const html = editor.getData();
-		data.textContent = html;
+		// With Markdown, the preview is rendered from the HTML of the same content.
+		const html = markdown ?
+			htmlProcessor.toData( editor.data.toView( editor.model.document.getRoot()! ) ) :
+			editor.getData();
+
+		if ( markdown ) {
+			data.value = editor.getData();
+		} else {
+			data.textContent = html;
+		}
+
 		void renderPreview( preview, html, render.render );
 	};
+
+	// With Markdown, the data can be edited and loaded back to the editor.
+	root.querySelector( '#load-data' )?.addEventListener( 'click', () => editor.setData( data.value ) );
 
 	editor.model.document.on( 'change:data', () => {
 		clearTimeout( timeoutId );
@@ -109,7 +148,7 @@ export async function createDemo( { editor: editorType, engine }: DemoOptions ):
 	return editor;
 }
 
-function createLayout( editorType: DemoOptions[ 'editor' ], engine: DemoOptions[ 'engine' ] ) {
+function createLayout( editorType: DemoOptions[ 'editor' ], engine: DemoOptions[ 'engine' ], markdown: boolean ) {
 	const examples = EXAMPLES
 		.map( ( [ label, tex ] ) => `<dt>${ label }</dt><dd><code>${ escapeHtml( tex ) }</code></dd>` )
 		.join( '' );
@@ -118,14 +157,33 @@ function createLayout( editorType: DemoOptions[ 'editor' ], engine: DemoOptions[
 		'Click the <b>Insert math</b> button in the toolbar' :
 		'Click the block toolbar button (<b>⠿</b>) next to an empty paragraph, or select some text and use the balloon toolbar,';
 
+	const title = markdown ?
+		`Markdown editor with ${ ENGINE_NAMES[ engine ] }` :
+		`${ EDITOR_NAMES[ editorType ] } with ${ ENGINE_NAMES[ engine ] }`;
+
+	const markdownUsage = markdown ? `
+		<p>
+			The editor loads and saves Markdown with the <code>MathMarkdown</code> plugin. Inline equations are written as
+			<code>$x^2$</code> and display equations as <code>$$x^2$$</code>, usually on lines of their own.
+			Edit the Markdown below and load it to the editor to try it.
+		</p>
+	` : '';
+
+	const data = markdown ? `
+		<p>The editor data as Markdown. It is updated when the editor content changes.</p>
+		<textarea id="data" class="data" rows="16" spellcheck="false" aria-label="Markdown"></textarea>
+		<p><button id="load-data" type="button">Load the Markdown to the editor</button></p>
+	` : '<pre id="data" class="data"></pre>';
+
 	return `
 		<nav><a href="../">ckeditor5-math demos</a></nav>
-		<h1>${ EDITOR_NAMES[ editorType ] } with ${ ENGINE_NAMES[ engine ] }</h1>
+		<h1>${ title }</h1>
 		<p>
 			${ usage } or press <kbd>Ctrl</kbd>+<kbd>M</kbd> to insert an equation. Click an equation to edit it.
 			Type <code>$$</code> or <code>\\[</code> at the start of an empty paragraph to insert a display equation,
 			or paste TeX with delimiters.
 		</p>
+		${ markdownUsage }
 		<h2>Example TeX</h2>
 		<dl class="examples">${ examples }</dl>
 		<h2>Editor</h2>
@@ -134,14 +192,24 @@ function createLayout( editorType: DemoOptions[ 'editor' ], engine: DemoOptions[
 		<p>The editor data rendered with ${ ENGINE_NAMES[ engine ] }, as a website would show it.</p>
 		<div id="preview" class="preview"></div>
 		<h2>Data</h2>
-		<pre id="data" class="data"></pre>
+		${ data }
 	`;
 }
 
-function getEditorConfig( editorType: DemoOptions[ 'editor' ] ): EditorConfig {
+function getEditorConfig( editorType: DemoOptions[ 'editor' ], markdown: boolean ): EditorConfig {
 	const plugins = [
 		Essentials, Paragraph, Heading, Bold, Italic, Link, List, BlockQuote, Autoformat, Math, AutoformatMath
 	];
+
+	if ( markdown ) {
+		return {
+			plugins: [ Markdown, ...plugins, Code, CodeBlock, MathMarkdown ],
+			toolbar: [
+				'undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'code', 'link', '|', 'math', '|',
+				'bulletedList', 'numberedList', 'blockQuote', 'codeBlock'
+			]
+		};
+	}
 
 	if ( editorType == 'classic' ) {
 		return {

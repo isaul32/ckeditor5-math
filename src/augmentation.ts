@@ -6,7 +6,8 @@ import type {
 	AutoMath,
 	MathEditing,
 	MathUI,
-	MathCommand
+	MathCommand,
+	MathMarkdown
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -30,6 +31,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ AutoMath.pluginName ]: AutoMath;
 		[ MathEditing.pluginName ]: MathEditing;
 		[ MathUI.pluginName ]: MathUI;
+		[ MathMarkdown.pluginName ]: MathMarkdown;
 	}
 
 	interface CommandsMap {

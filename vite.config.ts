@@ -151,7 +151,8 @@ export default defineConfig( ( { mode } ) => {
 					'index': resolve( demosRoot, 'index.html' ),
 					'classic-katex': resolve( demosRoot, 'classic-katex/index.html' ),
 					'classic-mathjax': resolve( demosRoot, 'classic-mathjax/index.html' ),
-					'balloon-block-katex': resolve( demosRoot, 'balloon-block-katex/index.html' )
+					'balloon-block-katex': resolve( demosRoot, 'balloon-block-katex/index.html' ),
+					'markdown-katex': resolve( demosRoot, 'markdown-katex/index.html' )
 				}
 			}
 		}

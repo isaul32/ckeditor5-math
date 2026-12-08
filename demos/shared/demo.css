@@ -62,10 +62,6 @@ kbd {
 	border: 1px solid #d1d9e0;
 }
 
-.ck.ck-math-form input.ck-input-text {
-	min-width: 30em;
-}
-
 .preview {
 	padding: 1px 16px;
 	border: 1px solid #d1d9e0;
@@ -79,6 +75,15 @@ kbd {
 	background: #f6f8fa;
 	white-space: pre-wrap;
 	word-break: break-word;
+}
+
+textarea.data {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	border: 1px solid #d1d9e0;
+	font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+	resize: vertical;
 }
 
 .demos {
