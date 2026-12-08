@@ -140,9 +140,8 @@ describe( 'Visual', () => {
 			editor.editing.view.focus();
 			( editor.plugins.get( 'MathUI' ) as MathUI )._showUI();
 
-			// The preview is rendered outside of the editor UI (see "Preview workaround" in the README)
-			// and positioned over the form, so the screenshot covers the whole page.
-			await expect.poll( () => document.querySelectorAll( '[id^="math-preview-"] .katex' ).length ).toBe( 1 );
+			// The screenshot covers the whole page to show the balloon with the form next to the equation.
+			await expect.poll( () => document.querySelectorAll( '.ck-math-preview .katex' ).length ).toBe( 1 );
 			await document.fonts.ready;
 
 			await expect.element( page.elementLocator( document.body ) ).toMatchScreenshot( 'katex-form' );

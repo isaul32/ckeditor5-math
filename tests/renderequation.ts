@@ -45,7 +45,7 @@ describe( 'renderEquation()', () => {
 		const render = vi.fn();
 		testWindow.katex = { render };
 
-		await renderEquation( 'x^2', element, 'katex', undefined, true, false, '', [], { leqno: true } );
+		await renderEquation( 'x^2', element, 'katex', undefined, true, false, { leqno: true } );
 
 		expect( render ).toHaveBeenCalledWith( 'x^2', element, {
 			throwOnError: false,
@@ -171,101 +171,14 @@ describe( 'renderEquation()', () => {
 
 		await renderEquation( 'x^2', element, engine, undefined, true );
 
-		expect( engine ).toHaveBeenCalledWith( 'x^2', element, true );
+		expect( engine ).toHaveBeenCalledWith( 'x^2', element, true, false );
 	} );
 
-	describe( 'preview', () => {
-		const previewUid = 'math-preview-render-test';
+	it( 'tells a custom engine function when it renders the preview', async () => {
+		const engine = vi.fn();
 
-		afterEach( () => {
-			document.getElementById( previewUid )?.remove();
-		} );
+		await renderEquation( 'x^2', element, engine, undefined, false, true );
 
-		it( 'renders into a preview element placed over the given element', async () => {
-			const render = vi.fn( ( equation: string, target: HTMLElement ) => {
-				target.textContent = equation;
-			} );
-			testWindow.katex = { render };
-
-			await renderEquation( 'x^2', element, 'katex', undefined, false, true, previewUid, [ 'my-preview' ] );
-
-			const previewEl = document.getElementById( previewUid )!;
-
-			expect( previewEl.parentNode ).to.equal( document.body );
-			expect( previewEl.classList.contains( 'my-preview' ) ).to.be.true;
-			expect( render ).toHaveBeenCalledWith( 'x^2', previewEl, expect.any( Object ) );
-			expect( element.textContent ).to.equal( '' );
-			expect( previewEl.style.position ).to.equal( 'absolute' );
-			expect( previewEl.style.visibility ).to.equal( 'visible' );
-			expect( parseFloat( element.style.width ) ).to.be.closeTo( previewEl.getBoundingClientRect().width, 0.01 );
-		} );
-
-		it( 'reuses the preview element', async () => {
-			testWindow.katex = { render: vi.fn() };
-
-			await renderEquation( 'a', element, 'katex', undefined, false, true, previewUid );
-			await renderEquation( 'b', element, 'katex', undefined, false, true, previewUid );
-
-			expect( document.querySelectorAll( `#${ previewUid }` ) ).to.have.length( 1 );
-		} );
-
-		it( 'shows the preview after MathJax has rendered it', async () => {
-			testWindow.MathJax = createMathJax3( '4.0.0' );
-
-			await renderEquation( 'x^2', element, 'mathjax', undefined, false, true, previewUid );
-			await flush();
-
-			const previewEl = document.getElementById( previewUid )!;
-
-			expect( previewEl.querySelector( 'mjx-container' ) ).to.not.be.null;
-			expect( previewEl.style.visibility ).to.equal( 'visible' );
-		} );
-
-		// https://github.com/isaul32/ckeditor5-math/issues/145
-		it( 'does not show the preview when the element was removed before the rendering finished', async () => {
-			testWindow.MathJax = createMathJax3( '4.0.0' );
-
-			const rendering = renderEquation( 'x^2', element, 'mathjax', undefined, false, true, previewUid );
-			// E.g. the form was closed while MathJax was still rendering.
-			element.remove();
-			await rendering;
-			await flush();
-
-			const previewEl = document.getElementById( previewUid )!;
-
-			expect( previewEl.querySelector( 'mjx-container' ) ).to.not.be.null;
-			expect( previewEl.style.visibility ).to.equal( 'hidden' );
-		} );
-
-		// https://github.com/isaul32/ckeditor5-math/issues/138
-		it( 'follows the element when a scrollable container is scrolled', async () => {
-			testWindow.katex = {
-				render: ( equation: string, target: HTMLElement ) => {
-					target.textContent = equation;
-				}
-			};
-
-			const container = document.createElement( 'div' );
-			Object.assign( container.style, { height: '100px', overflow: 'auto' } );
-			element.style.marginTop = '150px';
-			container.appendChild( element );
-			container.appendChild( Object.assign( document.createElement( 'div' ), { style: 'height: 300px' } ) );
-			document.body.appendChild( container );
-
-			try {
-				await renderEquation( 'x^2', element, 'katex', undefined, false, true, previewUid );
-
-				const previewEl = document.getElementById( previewUid )!;
-				const scrolled = new Promise( resolve => container.addEventListener( 'scroll', resolve, { once: true } ) );
-
-				container.scrollTop = 100;
-				await scrolled;
-				await new Promise( resolve => requestAnimationFrame( resolve ) );
-
-				expect( parseFloat( previewEl.style.top ) ).to.be.closeTo( element.getBoundingClientRect().top + window.scrollY, 0.5 );
-			} finally {
-				container.remove();
-			}
-		} );
+		expect( engine ).toHaveBeenCalledWith( 'x^2', element, false, true );
 	} );
 } );

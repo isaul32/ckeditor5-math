@@ -13,7 +13,7 @@ import {
 	_setModelData as setModelData
 } from 'ckeditor5';
 
-// The styles hide the balloon panel when it is not visible.
+// The real styles of the editor UI, for the tests of the balloon position.
 import 'ckeditor5/ckeditor5.css';
 
 import MathUI from '../src/mathui.js';
@@ -258,25 +258,6 @@ describe( 'MathUI', () => {
 			expect( balloon.view.position ).to.match( /^arrow_s/ );
 			expect( balloon.view.element!.getBoundingClientRect().bottom )
 				.to.be.at.most( equationElement.getBoundingClientRect().top );
-		} );
-
-		it( 'should hide the preview while the balloon is hidden', async () => {
-			const previewEl = document.createElement( 'div' );
-			previewEl.id = formView!.mathView!.previewUid;
-			document.body.appendChild( previewEl );
-
-			setModelData( editor.model, '<paragraph>f[o]o</paragraph>' );
-			mathUIFeature._showUI();
-			balloon.view.isVisible = true;
-			await waitForFrames( 1 );
-
-			expect( previewEl.style.visibility ).to.equal( 'visible' );
-
-			// E.g. the equation was scrolled out of the view.
-			balloon.view.isVisible = false;
-			await waitForFrames( 1 );
-
-			expect( previewEl.style.visibility ).to.equal( 'hidden' );
 		} );
 
 		it( 'should disable #mainFormView element when math command is disabled', () => {

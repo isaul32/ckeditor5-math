@@ -9,6 +9,15 @@ import {
 } from 'ckeditor5';
 import type { Katex, KatexOptions, MathJax2, MathJax3 } from './typings-external.js';
 
+/**
+ * A typesetting engine: KaTeX, MathJax or a custom function that renders the equation to the element.
+ * `preview` is true when the equation is rendered to the preview of the equation form.
+ */
+export type MathEngine =
+	| 'katex'
+	| 'mathjax'
+	| ( ( equation: string, element: HTMLElement, display: boolean, preview: boolean ) => void );
+
 export function getSelectedMathModelWidget(
 	selection: ModelDocumentSelection
 ): null | ModelElement {
@@ -74,20 +83,10 @@ export function extractDelimiters( equation: string ): {
 export async function renderEquation(
 	equation: string,
 	element: HTMLElement,
-	engine:
-		| 'katex'
-		| 'mathjax'
-		| undefined
-		| ( (
-			equation: string,
-			element: HTMLElement,
-			display: boolean,
-		) => void ) = 'katex',
+	engine: MathEngine | undefined = 'katex',
 	lazyLoad?: () => Promise<void>,
 	display = false,
 	preview = false,
-	previewUid = '',
-	previewClassName: Array<string> = [],
 	katexRenderOptions: KatexOptions = {}
 ): Promise<void> {
 	// Read the engines from `window` so that a missing (e.g. not yet lazy loaded) engine
@@ -96,62 +95,21 @@ export async function renderEquation(
 	const MathJax = global.window.MathJax;
 	const katex = ( global.window as { katex?: Katex } ).katex;
 
-	if ( engine == 'mathjax' && ( isMathJaxVersion3( MathJax ) || isMathJaxVersion2( MathJax ) ) ) {
-		if ( isMathJaxVersion3( MathJax ) ) {
-			selectRenderMode(
-				element,
-				preview,
-				previewUid,
-				previewClassName,
-				el => {
-					renderMathJax3( equation, el, display, () => {
-						if ( preview ) {
-							showPreviewElement( element, el );
-						}
-					} );
-				}
-			);
-		} else {
-			selectRenderMode(
-				element,
-				preview,
-				previewUid,
-				previewClassName,
-				el => {
-					// Fixme: MathJax typesetting cause occasionally math processing error without asynchronous call
-					global.window.setTimeout( () => {
-						renderMathJax2( equation, el, display );
-
-						// Move and scale after rendering
-						if ( preview && isMathJaxVersion2( MathJax ) ) {
-							// eslint-disable-next-line new-cap
-							MathJax.Hub.Queue( () => {
-								showPreviewElement( element, el );
-							} );
-						}
-					} );
-				}
-			);
-		}
+	if ( engine == 'mathjax' && isMathJaxVersion3( MathJax ) ) {
+		renderMathJax3( equation, element, display );
+	} else if ( engine == 'mathjax' && isMathJaxVersion2( MathJax ) ) {
+		// Fixme: MathJax typesetting cause occasionally math processing error without asynchronous call
+		global.window.setTimeout( () => {
+			renderMathJax2( equation, element, display );
+		} );
 	} else if ( engine === 'katex' && katex != null ) {
-		selectRenderMode(
-			element,
-			preview,
-			previewUid,
-			previewClassName,
-			el => {
-				katex.render( equation, el, {
-					throwOnError: false,
-					displayMode: display,
-					...katexRenderOptions
-				} );
-				if ( preview ) {
-					showPreviewElement( element, el );
-				}
-			}
-		);
+		katex.render( equation, element, {
+			throwOnError: false,
+			displayMode: display,
+			...katexRenderOptions
+		} );
 	} else if ( typeof engine === 'function' ) {
-		engine( equation, element, display );
+		engine( equation, element, display, preview );
 	} else {
 		if ( lazyLoad != null ) {
 			try {
@@ -165,8 +123,6 @@ export async function renderEquation(
 					undefined,
 					display,
 					preview,
-					previewUid,
-					previewClassName,
 					katexRenderOptions
 				);
 			} catch ( err ) {
@@ -227,28 +183,7 @@ export function getBalloonPositionData( editor: Editor ): {
 	}
 }
 
-function selectRenderMode(
-	element: HTMLElement,
-	preview: boolean,
-	previewUid: string,
-	previewClassName: Array<string>,
-	cb: ( previewEl: HTMLElement ) => void
-) {
-	if ( preview ) {
-		createPreviewElement(
-			element,
-			previewUid,
-			previewClassName,
-			previewEl => {
-				cb( previewEl );
-			}
-		);
-	} else {
-		cb( element );
-	}
-}
-
-function renderMathJax3( equation: string, element: HTMLElement, display: boolean, cb: () => void ) {
+function renderMathJax3( equation: string, element: HTMLElement, display: boolean ) {
 	let promiseFunction: undefined | ( ( input: string, options: { display: boolean } ) => Promise<HTMLElement> ) = undefined;
 	let stylesheetFunction: undefined | ( () => HTMLStyleElement ) = undefined;
 	const MathJax = global.window.MathJax;
@@ -270,7 +205,6 @@ function renderMathJax3( equation: string, element: HTMLElement, display: boolea
 			}
 			element.appendChild( node );
 			updateMathJaxStylesheet( stylesheetFunction );
-			cb();
 		} );
 	}
 }
@@ -297,87 +231,4 @@ function renderMathJax2( equation: string, element: HTMLElement, display?: boole
 		// eslint-disable-next-line
 		MathJax.Hub.Queue(['Typeset', MathJax.Hub, element]);
 	}
-}
-
-function createPreviewElement(
-	element: HTMLElement,
-	previewUid: string,
-	previewClassName: Array<string>,
-	render: ( previewEl: HTMLElement ) => void
-): void {
-	const previewEl = getPreviewElement( element, previewUid, previewClassName );
-	render( previewEl );
-}
-
-function getPreviewElement(
-	element: HTMLElement,
-	previewUid: string,
-	previewClassName: Array<string>
-) {
-	let previewEl = global.document.getElementById( previewUid );
-	// Create if not found
-	if ( !previewEl ) {
-		previewEl = global.document.createElement( 'div' );
-		previewEl.setAttribute( 'id', previewUid );
-		previewEl.classList.add( ...previewClassName );
-		previewEl.style.visibility = 'hidden';
-		global.document.body.appendChild( previewEl );
-
-		let ticking = false;
-
-		const renderTransformation = () => {
-			if ( !ticking ) {
-				global.window.requestAnimationFrame( () => {
-					if ( previewEl ) {
-						updatePreviewPosition( element, previewEl );
-						ticking = false;
-					}
-				} );
-
-				ticking = true;
-			}
-		};
-
-		// Follow the element when the page or any scrollable element in it is scrolled. Scroll events
-		// do not bubble, so the listener is added in the capture phase.
-		global.window.addEventListener( 'resize', renderTransformation );
-		global.window.addEventListener( 'scroll', renderTransformation, { capture: true, passive: true } );
-	}
-	return previewEl;
-}
-
-// Shows the rendered preview over its element and resizes the element to the size of the preview.
-function showPreviewElement( element: HTMLElement, previewEl: HTMLElement ) {
-	updatePreviewPosition( element, previewEl );
-
-	const domRect = previewEl.getBoundingClientRect();
-	element.style.width = domRect.width + 'px';
-	element.style.height = domRect.height + 'px';
-}
-
-/**
- * Places the preview, which is rendered outside of the editor UI (see "Preview workaround" in the README),
- * over its element in the form. The preview is shown only while the element is: not after the form was
- * closed (e.g. when a slow engine finishes rendering after that) nor while the balloon is hidden.
- */
-export function updatePreviewPosition( element: HTMLElement, previewEl: HTMLElement ): void {
-	if ( !element.getClientRects().length ) {
-		previewEl.style.visibility = 'hidden';
-
-		return;
-	}
-
-	moveElement( element, previewEl );
-	previewEl.style.visibility = 'visible';
-}
-
-function moveElement( parent: HTMLElement, child: HTMLElement ) {
-	const domRect = parent.getBoundingClientRect();
-	const left = global.window.scrollX + domRect.left;
-	const top = global.window.scrollY + domRect.top;
-	child.style.position = 'absolute';
-	child.style.left = left + 'px';
-	child.style.top = top + 'px';
-	child.style.zIndex = 'var(--ck-z-panel)';
-	child.style.pointerEvents = 'none';
 }

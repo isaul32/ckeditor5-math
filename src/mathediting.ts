@@ -4,7 +4,6 @@ import {
 	Widget,
 	viewToModelPositionOutsideModelElement,
 	CKEditorError,
-	uid,
 	type Editor,
 	type ModelElement,
 	type ViewDowncastWriter
@@ -246,8 +245,6 @@ export default class MathEditing extends Plugin {
 						mathConfig.lazyLoad,
 						display,
 						false,
-						`math-editing-${ uid() }`,
-						mathConfig.previewClassName,
 						mathConfig.katexRenderOptions
 					);
 

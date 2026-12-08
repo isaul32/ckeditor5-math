@@ -1,31 +1,18 @@
-import { View, global, type Locale } from 'ckeditor5';
+import { View, type Locale } from 'ckeditor5';
 import type { KatexOptions } from '../typings-external.js';
-import { renderEquation, updatePreviewPosition } from '../utils.js';
+import { renderEquation, type MathEngine } from '../utils.js';
 
 export default class MathView extends View {
 	public value: string;
 	public display: boolean;
-	public previewUid: string;
-	public previewClassName: Array<string>;
 	public katexRenderOptions: KatexOptions;
-	public engine:
-		| 'mathjax'
-		| 'katex'
-		| ( ( equation: string, element: HTMLElement, display: boolean ) => void );
+	public engine: MathEngine;
 	public lazyLoad: undefined | ( () => Promise<void> );
 
 	constructor(
-		engine:
-			| 'mathjax'
-			| 'katex'
-			| ( (
-				equation: string,
-				element: HTMLElement,
-				display: boolean,
-			) => void ),
+		engine: MathEngine,
 		lazyLoad: undefined | ( () => Promise<void> ),
 		locale: Locale,
-		previewUid: string,
 		previewClassName: Array<string>,
 		katexRenderOptions: KatexOptions
 	) {
@@ -33,9 +20,7 @@ export default class MathView extends View {
 
 		this.engine = engine;
 		this.lazyLoad = lazyLoad;
-		this.previewUid = previewUid;
 		this.katexRenderOptions = katexRenderOptions;
-		this.previewClassName = previewClassName;
 
 		this.set( 'value', '' );
 		this.value = '';
@@ -51,7 +36,13 @@ export default class MathView extends View {
 		this.setTemplate( {
 			tag: 'div',
 			attributes: {
-				class: [ 'ck', 'ck-math-preview' ]
+				class: [
+					'ck',
+					'ck-math-preview',
+					// The `.ck-reset_all` styles of the editor UI break the rendered equation, so exclude the preview from them.
+					'ck-reset_all-excluded',
+					...previewClassName
+				]
 			}
 		} );
 	}
@@ -65,22 +56,8 @@ export default class MathView extends View {
 				this.lazyLoad,
 				this.display,
 				true,
-				this.previewUid,
-				this.previewClassName,
 				this.katexRenderOptions
 			);
-		}
-	}
-
-	/**
-	 * Places the preview, which is rendered outside of the editor UI, over this view again,
-	 * e.g. after the balloon that contains the view was moved or hidden.
-	 */
-	public updatePreviewPosition(): void {
-		const previewEl = global.document.getElementById( this.previewUid );
-
-		if ( this.element && previewEl ) {
-			updatePreviewPosition( this.element, previewEl );
 		}
 	}
 

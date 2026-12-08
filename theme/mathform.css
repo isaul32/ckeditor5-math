@@ -27,6 +27,22 @@
 	}
 }
 
+/*
+ * The preview is excluded from the `.ck-reset_all` styles of the editor UI, but it still inherits
+ * the UI font and the other inherited styles from the form, so reset them like in the editor content.
+ */
+.ck.ck-math-form .ck-math-preview {
+	font-size: 1rem;
+	font-weight: normal;
+	line-height: normal;
+	white-space: normal;
+	cursor: default;
+
+	/* Scroll long equations instead of stretching the form out of the viewport. */
+	max-inline-size: min(40em, 80vi);
+	overflow: auto hidden;
+}
+
 .ck-math-tex.ck-placeholder::before {
 	/* eslint-disable-next-line css/no-important -- Must win over the editor placeholder styles. */
 	display: none !important;
