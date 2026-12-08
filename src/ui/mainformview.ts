@@ -127,6 +127,10 @@ export default class MainFormView extends View {
 	public override render(): void {
 		super.render();
 
+		// The input has no visible label, so give it an accessible name. (`InputBase#ariaLabel`
+		// is not available in all supported CKEditor 5 versions.)
+		this.mathInputView.fieldView.element?.setAttribute( 'aria-label', this.locale.t( 'Equation in TeX format' ) );
+
 		// Prevent default form submit event & trigger custom 'submit'
 		submitHandler( {
 			view: this
