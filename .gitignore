@@ -1,10 +1,14 @@
-node_modules/
-build/
-tmp/
-sample/ckeditor.dist.js
-package-lock.json
-yarn-error.log
+# Logs
+*.log
+npm-debug.log*
 
-# Ignore compiled TypeScript files.
-src/**/*.js
-src/**/*.d.ts
+node_modules/
+dist/
+coverage/
+.vitest/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

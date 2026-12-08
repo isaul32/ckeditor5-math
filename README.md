@@ -11,9 +11,10 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   [Demos](#demos)
 -   [Screenshots](#screenshots)
 -   [Requirements](#requirements)
--   [Examples](#examples)
 -   [Installation](#installation)
-    -   [Styles for Lark theme](#styles-for-lark-theme)
+    -   [npm (recommended)](#npm-recommended)
+    -   [CDN / browser build](#cdn--browser-build)
+-   [Migrating from 43.x and older](#migrating-from-43x-and-older)
 -   [Configuration & Usage](#configuration--usage)
     -   [Plugin options](#plugin-options)
     -   [Available typesetting engines](#available-typesetting-engines)
@@ -22,16 +23,17 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
     -   [From plain text](#from-plain-text)
 -   [Autoformat support](#autoformat-support)
 -   [Preview workaround](#preview-workaround)
+-   [Development](#development)
 
 ## Features
 
--   Written in TypeScript (as of v41.2.1)
--   DLL build support (as of v36.0.3)
+-   Written in TypeScript, ships compiled ES modules with type definitions
+-   Supports the CKEditor 5 [new installation methods](https://ckeditor.com/docs/ckeditor5/latest/updating/nim-migration/migration-to-new-installation-methods.html) (npm and CDN)
 -   TeX syntax
 -   Inline and display equations
 -   Preview view
--   Multiple typesetting engines
--   Have multiple input and output format
+-   Multiple typesetting engines (MathJax 2/3/4, KaTeX, custom)
+-   Multiple input and output formats
 -   Paste support
     -   from plain text
 -   Autoformat support
@@ -50,85 +52,90 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 
 ## Requirements
 
--   Use same major version as your CKEditor 5 build
+-   CKEditor 5 **v47.0.0 or newer**, installed with the `ckeditor5` package (new installation methods).
+-   A typesetting engine (MathJax or KaTeX) loaded on the page as `window.MathJax` / `window.katex`,
+    or a custom `engine` function, or a `lazyLoad` callback that loads one.
 
-If you get duplicated modules error, you have mismatching versions.
-
-## Examples
-
-[Link to examples repository](https://github.com/isaul32/ckeditor5-math-examples)
+`ckeditor5` is a peer dependency: the plugin always uses the editor version installed in your project.
+For CKEditor 5 v43 and older (legacy installation methods, DLL builds) use version
+[43.2.0](https://github.com/isaul32/ckeditor5-math/tree/v43.2.0) of this package.
 
 ## Installation
 
-Use official classic or inline build as a base:
+### npm (recommended)
 
--   [CKEditor 5 classic editor build](https://github.com/ckeditor/ckeditor5/tree/master/packages/ckeditor5-build-classic)
--   [CKEditor 5 inline editor build](https://github.com/ckeditor/ckeditor5/tree/master/packages/ckeditor5-build-inline)
-
-Install plugin with NPM or Yarn
-
-`npm install @isaul32/ckeditor5-math --save-dev`
-
-`yarn add @isaul32/ckeditor5-math --dev`
-
-Add import into ckeditor.js file
-
-```js
-import Math from '@isaul32/ckeditor5-math/src/math';
-import AutoformatMath from '@isaul32/ckeditor5-math/src/autoformatmath';
+```bash
+npm install ckeditor5 @isaul32/ckeditor5-math
 ```
 
-Add it to built-in plugins
-
 ```js
-InlineEditor.builtinPlugins = [
-	// ...
-	Math,
-	AutoformatMath
-];
-```
+import { ClassicEditor, Essentials, Paragraph, Autoformat } from 'ckeditor5';
+import { Math, AutoformatMath } from '@isaul32/ckeditor5-math';
 
-**Add math button to toolbar**
+import 'ckeditor5/ckeditor5.css';
+import '@isaul32/ckeditor5-math/index.css';
 
-```js
-InlineEditor.defaultConfig = {
-	toolbar: {
-		items: [
-			// ...
-			'math'
-		]
+ClassicEditor.create( document.querySelector( '#editor' ), {
+	licenseKey: 'GPL', // Or your commercial license key.
+	plugins: [ Essentials, Paragraph, Autoformat, Math, AutoformatMath ],
+	toolbar: [ 'math', '|', 'undo', 'redo' ],
+	math: {
+		engine: 'katex'
 	}
-};
+} );
 ```
 
-### Styles for Lark theme
+### CDN / browser build
 
-**Copy theme/ckeditor5-math folder** from [https://github.com/isaul32/ckeditor5/tree/master/packages/ckeditor5-theme-lark](https://github.com/isaul32/ckeditor5/tree/master/packages/ckeditor5-theme-lark) to your lark theme repository
-
-### Using DLL builds
-
-Use the [official DLL build](https://ckeditor.com/docs/ckeditor5/latest/installation/advanced/alternative-setups/dll-builds.html) and additionally load the math plugin:
+The package also ships browser builds in `dist/browser/` (`index.es.js`, `index.umd.js` and `index.css`).
+They expect CKEditor 5 to be available as the `ckeditor5` module (ESM) or the `CKEDITOR` global (UMD).
+The UMD build exposes the plugins as the `CKEDITOR_MATH` global.
 
 ```html
-<script src="path/to/node_modules/@isaul32/ckeditor5-math/build/math.js"></script>
-<script>
-CKEditor5.editorClassic.ClassicEditor
-	.create(editorElement, {
-		plugins: [
-			CKEditor5.math.Math,
-			...
-		],
-		...
-	});
+<link rel="stylesheet" href="https://cdn.ckeditor.com/ckeditor5/49.2.0/ckeditor5.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@isaul32/ckeditor5-math/dist/browser/index.css">
+
+<script type="importmap">
+{
+	"imports": {
+		"ckeditor5": "https://cdn.ckeditor.com/ckeditor5/49.2.0/ckeditor5.js",
+		"@isaul32/ckeditor5-math": "https://cdn.jsdelivr.net/npm/@isaul32/ckeditor5-math/dist/browser/index.es.js"
+	}
+}
+</script>
+<script type="module">
+	import { ClassicEditor, Essentials, Paragraph } from 'ckeditor5';
+	import { Math } from '@isaul32/ckeditor5-math';
+
+	ClassicEditor.create( document.querySelector( '#editor' ), {
+		licenseKey: 'GPL',
+		plugins: [ Essentials, Paragraph, Math ],
+		toolbar: [ 'math' ]
+	} );
 </script>
 ```
+
+## Migrating from 43.x and older
+
+-   Import from the package entry point instead of `src/` files:
+
+    ```diff
+    - import Math from '@isaul32/ckeditor5-math/src/math';
+    - import AutoformatMath from '@isaul32/ckeditor5-math/src/autoformatmath';
+    + import { Math, AutoformatMath } from '@isaul32/ckeditor5-math';
+    ```
+
+-   Import the stylesheet: `import '@isaul32/ckeditor5-math/index.css';`
+    (it is no longer injected automatically, and the Lark theme files are no longer needed).
+-   The DLL build (`build/math.js`) has been removed. Use the npm package or the browser build instead.
+-   Predefined builds (`@ckeditor/ckeditor5-build-*`) are not supported, as CKEditor 5 has discontinued them.
 
 ## Configuration & Usage
 
 ### Plugin options
 
 ```js
-InlineEditor.defaultConfig = {
+ClassicEditor.create( element, {
 	// ...
 	math: {
 		engine: 'mathjax', // or katex or function. E.g. (equation, element, display) => { ... }
@@ -141,31 +148,31 @@ InlineEditor.defaultConfig = {
 		popupClassName: [], // Class names to add to math popup balloon
 		katexRenderOptions: {}  // KaTeX only options for katex.render(ToString)
 	}
-}
+} );
 ```
 
 ### Available typesetting engines
 
 **MathJax**
 
--   Tested with **latest 2.7**
--   Has experimental (**CHTML**, **SVG**) support for **3.0.0** or newer version
+-   Supports **2.7**
+-   Supports **3.x** and **4.x** (**CHTML** and **SVG** output, using `tex2chtmlPromise` / `tex2svgPromise`)
 
 [<img src="https://www.mathjax.org/badge/badge-square.svg" width="130" alt="KaTeX">](https://www.mathjax.org/)
 
 **KaTeX**
 
--   Tested with version **0.12.0**
+-   Tested with version **0.19**
 
 [<img src="https://katex.org/img/katex-logo-black.svg" width="130" alt="KaTeX">](https://katex.org/)
 
 -   `katexRenderOptions` - pass [options](https://katex.org/docs/options.html).
 
     ```js
-    InlineEditor.defaultConfig = {
+    const editorConfig = {
     	// ...
     	math: {
-    		engine: 'katex'
+    		engine: 'katex',
     		katexRenderOptions: {
     			macros: {
     				"\\neq": "\\mathrel{\\char`≠}",
@@ -180,7 +187,7 @@ InlineEditor.defaultConfig = {
 Custom typesetting is possible to implement with engine config. For example, custom typesetting feature can be used when use back end rendering.
 
 ```js
-InlineEditor.defaultConfig = {
+const editorConfig = {
 	// ...
 	math: {
 		engine: ( equation, element, display, preview ) => {
@@ -235,32 +242,15 @@ Ctrl+M can be used to add easily math formulas in inline mode.
 
 Autoformat for math can be used to add formula in display mode on a new line by adding `\[` or `$$`. This feature requires additional autoformat plugin to be added.
 
-Add following lines into your build
+Add the `AutoformatMath` plugin (it requires the `Autoformat` plugin from `ckeditor5`):
 
 ```js
-// ...
-import AutoformatMath from '@isaul32/ckeditor5-math/src/autoformatmath';
+import { Autoformat } from 'ckeditor5';
+import { Math, AutoformatMath } from '@isaul32/ckeditor5-math';
 
-InlineEditor.builtinPlugins = [
-	// ...
-	AutoformatMath
-];
-```
-
-or use it with DLL build
-
-```html
-<script src="path/to/node_modules/@isaul32/ckeditor5-math/build/math.js"></script>
-<script>
-CKEditor5.editorInline.InlineEditorEditor
-	.create(editorElement, {
-		plugins: [
-			CKEditor5.math.AutoformatMath,
-			...
-		],
-		...
-	});
-</script>
+ClassicEditor.create( element, {
+	plugins: [ /* ... */ Autoformat, Math, AutoformatMath ]
+} );
 ```
 
 ## Preview workaround
@@ -277,12 +267,19 @@ our developer environment w/ live reload support and [CKEditor 5 inspector].
 ![Development environment](/screenshots/development-environment.png?raw=true "Screenshot of
 development environment")
 
-To enter a development loop with hot reload support:
+To enter a development loop with hot reload support (Node.js 22.12 or newer; CI uses the version in `.nvmrc`):
 
--   `git clone https://github.com/isaul32/ckeditor5-math.git`
--   `cd ckeditor5-math`
--   `yarn`
--   `yarn start`
--   http://localhost:8080
+```bash
+git clone https://github.com/isaul32/ckeditor5-math.git
+cd ckeditor5-math
+npm install
+npm start
+```
+
+Other useful scripts:
+
+-   `npm test` – runs the tests in a headless Chromium (Vitest browser mode). Run `npx playwright install chromium` once first.
+-   `npm run lint` and `npm run typecheck` – static checks.
+-   `npm run build` – builds the `dist/` folder (ES module, type definitions, CSS and browser builds).
 
 [ckeditor 5 inspector]: https://ckeditor.com/docs/ckeditor5/latest/framework/guides/development-tools.html#ckeditor-5-inspector

@@ -1,25 +1,41 @@
 {
   "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
     "lib": [
-      "DOM"
+      "ES2023", // Must match the "target".
+      "DOM",
+      "DOM.Iterable"
     ],
+    "skipLibCheck": true,
+    "types": [
+      "vite/client",
+      "./typings/ckeditor5-inspector",
+      "./typings/types"
+    ],
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "strict": true,
     "noImplicitAny": true,
     "noImplicitOverride": true,
-    "strict": true,
-    "module": "es6",
-    "target": "es2020",
-    "sourceMap": true,
-    "allowJs": true,
-    "moduleResolution": "node",
-    "typeRoots": [
-      "typings",
-      "node_modules/@types"
-    ]
+
+    /**
+     * CKEditor 5 observable properties (`this.set( 'value' )`, `Command#value`, ...) are accessors created at
+     * runtime. With the ES2022+ `[[Define]]` semantics class field declarations would shadow them, so use
+     * assignment semantics like CKEditor 5 itself does.
+     */
+    "useDefineForClassFields": false
   },
   "include": [
-    "./sample",
-    "./src",
-    "./tests",
-    "./typings"
+    "src",
+    "tests",
+    "sample"
   ]
 }

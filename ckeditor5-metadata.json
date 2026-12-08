@@ -4,7 +4,7 @@
 			"name": "Math",
 			"className": "Math",
 			"description": "Adds mathematical formulas to the editor.",
-			"path": "src/math.js",
+			"path": "src/math.ts",
 			"uiComponents": [
 				{
 					"name": "math",
@@ -17,7 +17,7 @@
 			"name": "AutoformatMath",
 			"className": "AutoformatMath",
 			"description": "Implements autoformatting with mathematical formulas.",
-			"path": "src/autoformatmath.js"
+			"path": "src/autoformatmath.ts"
 		}
 	]
 }

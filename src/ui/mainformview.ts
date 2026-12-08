@@ -1,5 +1,6 @@
-import { icons } from 'ckeditor5/src/core';
 import {
+	IconCheck,
+	IconCancel,
 	ButtonView,
 	createLabeledInputText,
 	FocusCycler,
@@ -10,15 +11,15 @@ import {
 	View,
 	ViewCollection,
 	type InputTextView,
-	type FocusableView
-} from 'ckeditor5/src/ui';
-import { Locale, FocusTracker, KeystrokeHandler } from 'ckeditor5/src/utils';
-import { extractDelimiters, hasDelimiters } from '../utils';
-import MathView from './mathview';
+	type FocusableView,
+	FocusTracker,
+	KeystrokeHandler,
+	Locale
+} from 'ckeditor5';
+import { extractDelimiters, hasDelimiters } from '../utils.js';
+import MathView from './mathview.js';
 import '../../theme/mathform.css';
-import type { KatexOptions } from '../typings-external';
-
-const { check: checkIcon, cancel: cancelIcon } = icons;
+import type { KatexOptions } from '../typings-external.js';
 
 class MathInputView extends LabeledFieldView<InputTextView> {
 	public value: null | string = null;
@@ -62,7 +63,7 @@ export default class MainFormView extends View {
 		const t = locale.t;
 
 		// Submit button
-		this.saveButtonView = this._createButton( t( 'Save' ), checkIcon, 'ck-button-save', null );
+		this.saveButtonView = this._createButton( t( 'Save' ), IconCheck, 'ck-button-save', null );
 		this.saveButtonView.type = 'submit';
 
 		// Equation input
@@ -72,11 +73,11 @@ export default class MainFormView extends View {
 		this.displayButtonView = this._createDisplayButton();
 
 		// Cancel button
-		this.cancelButtonView = this._createButton( t( 'Cancel' ), cancelIcon, 'ck-button-cancel', 'cancel' );
+		this.cancelButtonView = this._createButton( t( 'Cancel' ), IconCancel, 'ck-button-cancel', 'cancel' );
 
 		this.previewEnabled = previewEnabled;
 
-		let children = [];
+		let children: Array<View>;
 		if ( this.previewEnabled ) {
 			// Preview label
 			this.previewLabel = new LabelView( locale );
@@ -168,6 +169,8 @@ export default class MainFormView extends View {
 		if ( this.mathInputView.fieldView.element ) {
 			this.mathInputView.fieldView.element.value = equation;
 		}
+		// Setting the value programmatically does not fire the `input` event, so update the save button here too.
+		this.saveButtonView.isEnabled = !!equation.trim();
 		if ( this.previewEnabled && this.mathView ) {
 			this.mathView.value = equation;
 		}

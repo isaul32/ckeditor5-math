@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (CKEditor 5 ${{ matrix.ckeditor }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "locked" uses the versions from package-lock.json, the others are installed on top of it.
+        # 47.0.0 is the lowest supported version. The 47.7.x LTS releases cannot be tested here,
+        # because they do not accept the "GPL" license key.
+        ckeditor: [ locked, 47.0.0, latest ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install CKEditor 5 ${{ matrix.ckeditor }}
+        if: matrix.ckeditor != 'locked'
+        run: npm install --no-save ckeditor5@${{ matrix.ckeditor }} @ckeditor/ckeditor5-core@${{ matrix.ckeditor }}
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
