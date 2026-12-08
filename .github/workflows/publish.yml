@@ -28,7 +28,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      # The visual tests are checked by CI. They are skipped here, so that a change in font
+      # rendering on the GitHub runner images cannot block a release.
+      - run: npm test -- --exclude tests/visual.ts
 
       # `prepublishOnly` runs the build.
       - run: npm publish --access public
