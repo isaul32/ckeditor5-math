@@ -5,6 +5,8 @@ export interface MathJax3 {
 	version: string;
 	tex2chtmlPromise?: ( input: string, options: { display: boolean } ) => Promise<HTMLElement>;
 	tex2svgPromise?: ( input: string, options: { display: boolean } ) => Promise<HTMLElement>;
+	chtmlStylesheet?: () => HTMLStyleElement;
+	svgStylesheet?: () => HTMLStyleElement;
 }
 
 export interface MathJax2 {

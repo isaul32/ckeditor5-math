@@ -279,6 +279,9 @@ npm start
 Other useful scripts:
 
 -   `npm test` – runs the tests in a headless Chromium (Vitest browser mode). Run `npx playwright install chromium` once first.
+-   `npm run test:update-screenshots` – regenerates the reference screenshots of the visual tests
+    (`tests/visual.ts`) after an intentional visual change. Screenshots are platform specific: the Linux ones
+    used by CI are regenerated with the manually run "Update screenshots" GitHub workflow.
 -   `npm run lint` and `npm run typecheck` – static checks.
 -   `npm run build` – builds the `dist/` folder (ES module, type definitions, CSS and browser builds).
 
