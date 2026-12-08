@@ -42,6 +42,14 @@ describe( 'MainFormView', () => {
 	describe( 'with preview', () => {
 		beforeEach( () => createView( true ) );
 
+		it( 'gives the input an accessible name and description', () => {
+			const input = view.mathInputView.fieldView.element!;
+			const description = document.getElementById( input.getAttribute( 'aria-describedby' )! );
+
+			expect( input.getAttribute( 'aria-label' ) ).to.equal( 'Equation in TeX format' );
+			expect( description!.textContent ).to.equal( 'Insert equation in TeX format.' );
+		} );
+
 		it( 'creates the preview', () => {
 			expect( view.mathView ).to.not.be.undefined;
 			expect( view.element!.querySelector( '.ck-math-preview' ) ).to.equal( view.mathView!.element );
