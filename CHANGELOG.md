@@ -40,6 +40,8 @@ and requires CKEditor 5 v47.0.0 or newer. See "Migrating from 43.x and older" in
 -   Fix class fields shadowing CKEditor observable properties when compiled for ES2022+ (`useDefineForClassFields: false`).
 -   Tooling: Vite, Vitest (browser mode), ESLint 10 flat config, npm instead of Yarn, GitHub Actions CI
     (tested against CKEditor 5 v47.0.0 and latest) and npm trusted publishing.
+-   Replace the JSFiddle demos with demos published on [GitHub Pages](https://isaul32.github.io/ckeditor5-math/).
+    The README screenshots are taken from them in CI.
 
 ## [43.2.0](https://github.com/isaul32/ckeditor5-math/compare/v43.1.2...v43.2.0) (2024-10-14)
 

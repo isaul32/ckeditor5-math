@@ -1,0 +1,91 @@
+:root {
+	color-scheme: light;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	line-height: 1.5;
+}
+
+body {
+	max-width: 860px;
+	margin: 0 auto;
+	padding: 24px 20px 48px;
+	color: #1f2328;
+}
+
+nav {
+	margin-bottom: 8px;
+	font-size: 14px;
+}
+
+a {
+	color: #0969da;
+}
+
+code,
+kbd,
+pre {
+	font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+	font-size: 13px;
+}
+
+kbd {
+	padding: 1px 5px;
+	border: 1px solid #d1d9e0;
+	border-radius: 4px;
+	background: #f6f8fa;
+}
+
+.examples {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
+}
+
+.examples dt {
+	font-weight: 600;
+}
+
+.examples dd {
+	margin: 0;
+}
+
+.examples code {
+	user-select: all;
+}
+
+.editor-container .ck-editor__editable,
+.editor-container .ck.ck-editor__editable_inline {
+	min-height: 200px;
+}
+
+/* The balloon block editor has no frame of its own. */
+.editor-container_balloon-block .ck.ck-editor__editable.ck-blurred {
+	border: 1px solid #d1d9e0;
+}
+
+.ck.ck-math-form input.ck-input-text {
+	min-width: 30em;
+}
+
+.preview {
+	padding: 1px 16px;
+	border: 1px solid #d1d9e0;
+	border-radius: 6px;
+}
+
+.data {
+	padding: 16px;
+	overflow-x: auto;
+	border-radius: 6px;
+	background: #f6f8fa;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+.demos {
+	padding: 0;
+	list-style: none;
+}
+
+.demos li {
+	margin-bottom: 12px;
+}
