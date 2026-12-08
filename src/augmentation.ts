@@ -1,4 +1,5 @@
 import type { KatexOptions } from './typings-external.js';
+import type { MathEngine } from './utils.js';
 import type {
 	Math,
 	AutoformatMath,
@@ -11,11 +12,7 @@ import type {
 declare module '@ckeditor/ckeditor5-core' {
 	interface EditorConfig {
 		math?: {
-			engine?:
-				| 'mathjax'
-				| 'katex'
-				| ( ( equation: string, element: HTMLElement, display: boolean ) => void )
-				| undefined;
+			engine?: MathEngine | undefined;
 			lazyLoad?: undefined | ( () => Promise<void> );
 			outputType?: 'script' | 'span' | undefined;
 			className?: string | undefined;

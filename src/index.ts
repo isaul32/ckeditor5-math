@@ -11,3 +11,4 @@ export { default as MathEditing } from './mathediting.js';
 export { default as MathUI } from './mathui.js';
 export { default as MathCommand } from './mathcommand.js';
 export type { KatexOptions } from './typings-external.js';
+export type { MathEngine } from './utils.js';

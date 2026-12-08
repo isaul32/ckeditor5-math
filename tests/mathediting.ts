@@ -212,8 +212,8 @@ describe( 'MathEditing', () => {
 				'<mathtex-display display="true" equation="b" type="script"></mathtex-display>'
 			);
 
-			expect( engine ).toHaveBeenCalledWith( 'a', expect.any( HTMLElement ), false );
-			expect( engine ).toHaveBeenCalledWith( 'b', expect.any( HTMLElement ), true );
+			expect( engine ).toHaveBeenCalledWith( 'a', expect.any( HTMLElement ), false, false );
+			expect( engine ).toHaveBeenCalledWith( 'b', expect.any( HTMLElement ), true, false );
 
 			const rendered = Array.from( editor.ui.getEditableElement()!.querySelectorAll( '.ck-math-tex' ) )
 				.map( element => element.textContent );

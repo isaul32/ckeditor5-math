@@ -33,7 +33,7 @@ const SCREENSHOTS = [
 		async prepare( page ) {
 			await page.locator( '.ck-editor__editable .ck-math-tex-inline' ).nth( 1 ).click();
 			await page.locator( '.ck-math-form' ).waitFor();
-			await page.locator( 'div[id^="math-preview-"] .katex' ).waitFor();
+			await page.locator( '.ck-math-preview .katex' ).waitFor();
 		},
 		clip: page => unionOf( page, [ '.ck-editor', '.ck-balloon-panel_visible:has(.ck-math-form)' ] )
 	},
@@ -44,7 +44,7 @@ const SCREENSHOTS = [
 		async prepare( page ) {
 			await page.locator( '.ck-editor__editable .ck-math-tex-inline' ).nth( 2 ).click();
 			await page.locator( '.ck-math-form' ).waitFor();
-			await page.locator( 'div[id^="math-preview-"] mjx-container' ).waitFor();
+			await page.locator( '.ck-math-preview mjx-container' ).waitFor();
 		},
 		clip: page => unionOf( page, [ '.ck-editor', '.ck-balloon-panel_visible:has(.ck-math-form)' ] )
 	},

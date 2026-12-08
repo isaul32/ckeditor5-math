@@ -5,8 +5,6 @@ import {
 	ContextualBalloon,
 	clickOutsideHandler,
 	CKEditorError,
-	global,
-	uid,
 	ResizeObserver
 } from 'ckeditor5';
 import MathEditing from './mathediting.js';
@@ -26,7 +24,6 @@ export default class MathUI extends Plugin {
 		return 'MathUI' as const;
 	}
 
-	private _previewUid = `math-preview-${ uid() }`;
 	private _balloon: ContextualBalloon = this.editor.plugins.get( ContextualBalloon );
 	public formView: MainFormView | null = null;
 	private _formResizeObserver: ResizeObserver | null = null;
@@ -40,7 +37,6 @@ export default class MathUI extends Plugin {
 		this.formView = this._createFormView();
 
 		this._enableUserBalloonInteractions();
-		this._enablePreviewFollowing();
 	}
 
 	public override destroy(): void {
@@ -48,12 +44,6 @@ export default class MathUI extends Plugin {
 
 		this._formResizeObserver?.destroy();
 		this.formView?.destroy();
-
-		// Destroy preview element
-		const previewEl = global.document.getElementById( this._previewUid );
-		if ( previewEl ) {
-			previewEl.parentNode?.removeChild( previewEl );
-		}
 	}
 
 	public _showUI(): void {
@@ -88,7 +78,6 @@ export default class MathUI extends Plugin {
 			mathConfig.engine!,
 			mathConfig.lazyLoad,
 			mathConfig.enablePreview,
-			this._previewUid,
 
 			mathConfig.previewClassName!,
 
@@ -163,13 +152,6 @@ export default class MathUI extends Plugin {
 			} );
 		}
 
-		// Show preview element
-		const previewEl = global.document.getElementById( this._previewUid );
-		if ( previewEl && this.formView.previewEnabled ) {
-			// Force refresh preview
-			this.formView.mathView?.updateMath();
-		}
-
 		this.formView.equation = mathCommand.value ?? '';
 		this.formView.displayButtonView.isOn = mathCommand.display || false;
 	}
@@ -207,12 +189,6 @@ export default class MathUI extends Plugin {
 			this.formView.saveButtonView.focus();
 
 			this._balloon.remove( this.formView );
-
-			// Hide preview element
-			const previewEl = global.document.getElementById( this._previewUid );
-			if ( previewEl ) {
-				previewEl.style.visibility = 'hidden';
-			}
 
 			this.editor.editing.view.focus();
 		}
@@ -289,31 +265,6 @@ export default class MathUI extends Plugin {
 		} else {
 			throw new Error( 'missing form view' );
 		}
-	}
-
-	// The preview is rendered outside of the balloon (see "Preview workaround" in the README),
-	// so it has to follow the balloon when the balloon is moved or hidden.
-	private _enablePreviewFollowing() {
-		const balloonView = this._balloon.view;
-		let isScheduled = false;
-
-		const schedule = () => {
-			if ( isScheduled ) {
-				return;
-			}
-
-			isScheduled = true;
-
-			// Wait for the balloon to be updated in DOM.
-			global.window.requestAnimationFrame( () => {
-				isScheduled = false;
-				this.formView?.mathView?.updatePreviewPosition();
-			} );
-		};
-
-		this.listenTo( balloonView, 'change:top', schedule );
-		this.listenTo( balloonView, 'change:left', schedule );
-		this.listenTo( balloonView, 'change:isVisible', schedule );
 	}
 
 	private get _isUIVisible() {

@@ -22,7 +22,6 @@ ckeditor5-math is a TeX-based mathematical plugin for CKEditor 5. You can use it
 -   [Paste support](#paste-support)
     -   [From plain text](#from-plain-text)
 -   [Autoformat support](#autoformat-support)
--   [Preview workaround](#preview-workaround)
 -   [Development](#development)
 
 ## Features
@@ -145,7 +144,7 @@ The UMD build exposes the plugins as the `CKEDITOR_MATH` global.
 ClassicEditor.create( element, {
 	// ...
 	math: {
-		engine: 'mathjax', // or katex or function. E.g. (equation, element, display) => { ... }
+		engine: 'mathjax', // or katex or function. E.g. (equation, element, display, preview) => { ... }
 		lazyLoad: undefined, // async () => { ... }, called once before rendering first equation if engine doesn't exist. After resolving promise, plugin renders equations.
 		outputType: 'script', // or span
 		className: 'math-tex', // class name to use with span output type, change e.g. MathJax processClass (v2) / processHtmlClass (v3) is set
@@ -207,7 +206,7 @@ const editorConfig = {
 -   **equation** is equation in TeX format without delimiters.
 -   **element** is DOM element reserved for rendering.
 -   **display** is boolean. Typesetting should be inline when false.
--   **preview** is boolean. Rendering in preview when true.
+-   **preview** is boolean. True when the equation is rendered to the preview of the equation form.
 
 ### Supported input and output formats
 
@@ -259,12 +258,6 @@ ClassicEditor.create( element, {
 	plugins: [ /* ... */ Autoformat, Math, AutoformatMath ]
 } );
 ```
-
-## Preview workaround
-
-`.ck-reset_all *` css rules from ckeditor5-ui and ckeditor5-theme-lark break rendering in preview mode.
-
-My solution for this is use rendering element outside of CKEditor DOM and place it to right place by using absolute position. Alternative solution could be using iframe, but then typesetting engine's scripts and styles have to copy to child document.
 
 ## Development
 

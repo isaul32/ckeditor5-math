@@ -6,13 +6,12 @@ import 'ckeditor5/ckeditor5.css';
 import MainFormView from '../src/ui/mainformview.js';
 
 describe( 'MainFormView', () => {
-	const previewUid = 'math-preview-test';
 	let view: MainFormView;
 	let engine: Mock<( equation: string, element: HTMLElement, display: boolean ) => void>;
 
 	function createView( previewEnabled: boolean ) {
 		engine = vi.fn();
-		view = new MainFormView( new Locale(), engine, undefined, previewEnabled, previewUid, [], [], {} );
+		view = new MainFormView( new Locale(), engine, undefined, previewEnabled, [ 'my-preview' ], [], {} );
 		view.render();
 
 		// Like the editor's body collection, which contains the balloon with the form.
@@ -38,7 +37,6 @@ describe( 'MainFormView', () => {
 	afterEach( () => {
 		view.element!.parentElement!.remove();
 		view.destroy();
-		global.document.getElementById( previewUid )?.remove();
 	} );
 
 	describe( 'with preview', () => {
@@ -46,7 +44,17 @@ describe( 'MainFormView', () => {
 
 		it( 'creates the preview', () => {
 			expect( view.mathView ).to.not.be.undefined;
-			expect( view.element!.querySelector( '.ck-math-preview' ) ).to.not.be.null;
+			expect( view.element!.querySelector( '.ck-math-preview' ) ).to.equal( view.mathView!.element );
+		} );
+
+		it( 'renders the preview in the form, excluded from the editor UI styles', () => {
+			typeInInput( 'x^2' );
+
+			const previewElement = view.mathView!.element!;
+
+			expect( engine ).toHaveBeenLastCalledWith( 'x^2', previewElement, false, true );
+			expect( previewElement.classList.contains( 'ck-reset_all-excluded' ) ).to.be.true;
+			expect( previewElement.classList.contains( 'my-preview' ) ).to.be.true;
 		} );
 
 		it( 'disables the save button while the input is empty', () => {
@@ -61,7 +69,7 @@ describe( 'MainFormView', () => {
 			typeInInput( 'x^2' );
 
 			expect( view.mathView!.value ).to.equal( 'x^2' );
-			expect( engine ).toHaveBeenLastCalledWith( 'x^2', expect.any( HTMLElement ), false );
+			expect( engine ).toHaveBeenLastCalledWith( 'x^2', expect.any( HTMLElement ), false, true );
 		} );
 
 		it( 'removes display delimiters from the input and switches to display mode', () => {

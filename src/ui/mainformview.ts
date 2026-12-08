@@ -16,7 +16,7 @@ import {
 	KeystrokeHandler,
 	Locale
 } from 'ckeditor5';
-import { extractDelimiters, hasDelimiters } from '../utils.js';
+import { extractDelimiters, hasDelimiters, type MathEngine } from '../utils.js';
 import MathView from './mathview.js';
 import '../../theme/mathform.css';
 import type { KatexOptions } from '../typings-external.js';
@@ -47,17 +47,9 @@ export default class MainFormView extends View {
 
 	constructor(
 		locale: Locale,
-		engine:
-			| 'mathjax'
-			| 'katex'
-			| ( (
-				equation: string,
-				element: HTMLElement,
-				display: boolean,
-			) => void ),
+		engine: MathEngine,
 		lazyLoad: undefined | ( () => Promise<void> ),
 		previewEnabled = false,
-		previewUid: string,
 		previewClassName: Array<string>,
 		popupClassName: Array<string>,
 		katexRenderOptions: KatexOptions
@@ -88,7 +80,7 @@ export default class MainFormView extends View {
 			this.previewLabel.text = t( 'Equation preview' );
 
 			// Math element
-			this.mathView = new MathView( engine, lazyLoad, locale, previewUid, previewClassName, katexRenderOptions );
+			this.mathView = new MathView( engine, lazyLoad, locale, previewClassName, katexRenderOptions );
 			this.mathView.bind( 'display' ).to( this.displayButtonView, 'isOn' );
 
 			children = [
