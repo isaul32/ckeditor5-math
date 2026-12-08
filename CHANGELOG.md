@@ -2,15 +2,29 @@
 
 ## Unreleased
 
+**Features**
+
 -   Edit equations in a multiline input that grows with the equation. Enter saves the equation and Shift+Enter adds a
     new line ([#10](https://github.com/isaul32/ckeditor5-math/issues/10)).
+-   Translations of the user interface to Chinese (Simplified), Dutch, Finnish, French, German, Italian, Japanese,
+    Polish, Portuguese (Brazilian), Russian, Spanish, Swedish and Vietnamese, in `dist/translations`
+    ([#117](https://github.com/isaul32/ckeditor5-math/issues/117)). See "Translations" in the README.
+-   A custom engine function gets a fourth `preview` argument, which is true when it renders the preview of the form.
+
+**Bug fixes**
+
+-   Render the equation preview inside the form. It was rendered outside of the editor UI and placed over the form, so
+    it could be shown in the top-left corner of the page when the form was closed before a slow engine finished
+    rendering it ([#145](https://github.com/isaul32/ckeditor5-math/issues/145)), and it did not move with the form when
+    a scrollable element around the editor was scrolled ([#138](https://github.com/isaul32/ckeditor5-math/issues/138)).
+    Long equations now scroll in the preview instead of stretching the form out of the viewport.
 -   Show the equation form above the equation when there is no room for it below, e.g. near the bottom of the viewport
     ([#48](https://github.com/isaul32/ckeditor5-math/issues/48)).
--   Keep the form attached to the equation when the form grows, e.g. with a preview of a long equation.
--   Do not show the equation preview in the top-left corner of the page when the form was closed before a slow
-    engine finished rendering it ([#145](https://github.com/isaul32/ckeditor5-math/issues/145)).
--   Move the equation preview with the form when a scrollable element around the editor is scrolled, and hide it while
-    the form is hidden ([#138](https://github.com/isaul32/ckeditor5-math/issues/138)).
+-   Keep the form attached to the equation when the form grows, e.g. with a preview of a long equation, and when the
+    content around the equation changes.
+-   Translate the whole equation form. The display mode switch, the help text and the tooltips of the buttons were
+    always in English.
+-   Give the equation input an accessible name for screen readers.
 
 ## [49.0.0](https://github.com/isaul32/ckeditor5-math/compare/v43.2.0...v49.0.0) (2026-12-08)
 
