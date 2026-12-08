@@ -138,6 +138,14 @@ export default class MathUI extends Plugin {
 			position: getBalloonPositionData( editor )
 		} );
 
+		// Keep the balloon attached to the equation when the editor UI is updated,
+		// e.g. when the content around the equation changes.
+		this.listenTo( editor.ui, 'update', () => {
+			if ( this._isUIVisible ) {
+				this._balloon.updatePosition( getBalloonPositionData( editor ) );
+			}
+		} );
+
 		if ( this._balloon.visibleView === this.formView ) {
 			this.formView.mathInputView.fieldView.element?.select();
 		}
@@ -166,9 +174,6 @@ export default class MathUI extends Plugin {
 
 		const editor = this.editor;
 
-		this.stopListening( editor.ui, 'update' );
-		this.stopListening( this._balloon, 'change:visibleView' );
-
 		editor.editing.view.focus();
 
 		// Remove form first because it's on top of the stack.
@@ -189,6 +194,7 @@ export default class MathUI extends Plugin {
 			this.formView.saveButtonView.focus();
 
 			this._balloon.remove( this.formView );
+			this.stopListening( this.editor.ui, 'update' );
 
 			this.editor.editing.view.focus();
 		}
