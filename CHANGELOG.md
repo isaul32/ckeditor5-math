@@ -4,6 +4,11 @@
 
 -   Show the equation form above the equation when there is no room for it below, e.g. near the bottom of the viewport
     ([#48](https://github.com/isaul32/ckeditor5-math/issues/48)).
+-   Keep the form attached to the equation when the form grows, e.g. with a preview of a long equation.
+-   Do not show the equation preview in the top-left corner of the page when the form was closed before a slow
+    engine finished rendering it ([#145](https://github.com/isaul32/ckeditor5-math/issues/145)).
+-   Move the equation preview with the form when a scrollable element around the editor is scrolled, and hide it while
+    the form is hidden ([#138](https://github.com/isaul32/ckeditor5-math/issues/138)).
 
 ## [49.0.0](https://github.com/isaul32/ckeditor5-math/compare/v43.2.0...v49.0.0) (2026-12-08)
 

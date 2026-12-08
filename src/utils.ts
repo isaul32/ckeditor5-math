@@ -106,8 +106,7 @@ export async function renderEquation(
 				el => {
 					renderMathJax3( equation, el, display, () => {
 						if ( preview ) {
-							moveAndScaleElement( element, el );
-							el.style.visibility = 'visible';
+							showPreviewElement( element, el );
 						}
 					} );
 				}
@@ -127,8 +126,7 @@ export async function renderEquation(
 						if ( preview && isMathJaxVersion2( MathJax ) ) {
 							// eslint-disable-next-line new-cap
 							MathJax.Hub.Queue( () => {
-								moveAndScaleElement( element, el );
-								el.style.visibility = 'visible';
+								showPreviewElement( element, el );
 							} );
 						}
 					} );
@@ -148,8 +146,7 @@ export async function renderEquation(
 					...katexRenderOptions
 				} );
 				if ( preview ) {
-					moveAndScaleElement( element, el );
-					el.style.visibility = 'visible';
+					showPreviewElement( element, el );
 				}
 			}
 		);
@@ -332,7 +329,7 @@ function getPreviewElement(
 			if ( !ticking ) {
 				global.window.requestAnimationFrame( () => {
 					if ( previewEl ) {
-						moveElement( element, previewEl );
+						updatePreviewPosition( element, previewEl );
 						ticking = false;
 					}
 				} );
@@ -341,21 +338,37 @@ function getPreviewElement(
 			}
 		};
 
-		// Create scroll listener for following
+		// Follow the element when the page or any scrollable element in it is scrolled. Scroll events
+		// do not bubble, so the listener is added in the capture phase.
 		global.window.addEventListener( 'resize', renderTransformation );
-		global.window.addEventListener( 'scroll', renderTransformation );
+		global.window.addEventListener( 'scroll', renderTransformation, { capture: true, passive: true } );
 	}
 	return previewEl;
 }
 
-function moveAndScaleElement( parent: HTMLElement, child: HTMLElement ) {
-	// Move to right place
-	moveElement( parent, child );
+// Shows the rendered preview over its element and resizes the element to the size of the preview.
+function showPreviewElement( element: HTMLElement, previewEl: HTMLElement ) {
+	updatePreviewPosition( element, previewEl );
 
-	// Scale parent element same as preview
-	const domRect = child.getBoundingClientRect();
-	parent.style.width = domRect.width + 'px';
-	parent.style.height = domRect.height + 'px';
+	const domRect = previewEl.getBoundingClientRect();
+	element.style.width = domRect.width + 'px';
+	element.style.height = domRect.height + 'px';
+}
+
+/**
+ * Places the preview, which is rendered outside of the editor UI (see "Preview workaround" in the README),
+ * over its element in the form. The preview is shown only while the element is: not after the form was
+ * closed (e.g. when a slow engine finishes rendering after that) nor while the balloon is hidden.
+ */
+export function updatePreviewPosition( element: HTMLElement, previewEl: HTMLElement ): void {
+	if ( !element.getClientRects().length ) {
+		previewEl.style.visibility = 'hidden';
+
+		return;
+	}
+
+	moveElement( element, previewEl );
+	previewEl.style.visibility = 'visible';
 }
 
 function moveElement( parent: HTMLElement, child: HTMLElement ) {

@@ -1,6 +1,6 @@
-import { View, type Locale } from 'ckeditor5';
+import { View, global, type Locale } from 'ckeditor5';
 import type { KatexOptions } from '../typings-external.js';
-import { renderEquation } from '../utils.js';
+import { renderEquation, updatePreviewPosition } from '../utils.js';
 
 export default class MathView extends View {
 	public value: string;
@@ -69,6 +69,18 @@ export default class MathView extends View {
 				this.previewClassName,
 				this.katexRenderOptions
 			);
+		}
+	}
+
+	/**
+	 * Places the preview, which is rendered outside of the editor UI, over this view again,
+	 * e.g. after the balloon that contains the view was moved or hidden.
+	 */
+	public updatePreviewPosition(): void {
+		const previewEl = global.document.getElementById( this.previewUid );
+
+		if ( this.element && previewEl ) {
+			updatePreviewPosition( this.element, previewEl );
 		}
 	}
 

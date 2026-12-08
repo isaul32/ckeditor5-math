@@ -6,7 +6,8 @@ import {
 	clickOutsideHandler,
 	CKEditorError,
 	global,
-	uid
+	uid,
+	ResizeObserver
 } from 'ckeditor5';
 import MathEditing from './mathediting.js';
 import MainFormView from './ui/mainformview.js';
@@ -28,6 +29,7 @@ export default class MathUI extends Plugin {
 	private _previewUid = `math-preview-${ uid() }`;
 	private _balloon: ContextualBalloon = this.editor.plugins.get( ContextualBalloon );
 	public formView: MainFormView | null = null;
+	private _formResizeObserver: ResizeObserver | null = null;
 
 	public init(): void {
 		const editor = this.editor;
@@ -38,11 +40,13 @@ export default class MathUI extends Plugin {
 		this.formView = this._createFormView();
 
 		this._enableUserBalloonInteractions();
+		this._enablePreviewFollowing();
 	}
 
 	public override destroy(): void {
 		super.destroy();
 
+		this._formResizeObserver?.destroy();
 		this.formView?.destroy();
 
 		// Destroy preview element
@@ -147,6 +151,16 @@ export default class MathUI extends Plugin {
 
 		if ( this._balloon.visibleView === this.formView ) {
 			this.formView.mathInputView.fieldView.element?.select();
+		}
+
+		// Keep the balloon attached to the equation when the form changes its size, e.g. when the preview grows.
+		// Otherwise a form shown above the equation would cover it.
+		if ( !this._formResizeObserver && this.formView.element ) {
+			this._formResizeObserver = new ResizeObserver( this.formView.element, () => {
+				if ( this._isUIVisible ) {
+					this._balloon.updatePosition();
+				}
+			} );
 		}
 
 		// Show preview element
@@ -275,6 +289,31 @@ export default class MathUI extends Plugin {
 		} else {
 			throw new Error( 'missing form view' );
 		}
+	}
+
+	// The preview is rendered outside of the balloon (see "Preview workaround" in the README),
+	// so it has to follow the balloon when the balloon is moved or hidden.
+	private _enablePreviewFollowing() {
+		const balloonView = this._balloon.view;
+		let isScheduled = false;
+
+		const schedule = () => {
+			if ( isScheduled ) {
+				return;
+			}
+
+			isScheduled = true;
+
+			// Wait for the balloon to be updated in DOM.
+			global.window.requestAnimationFrame( () => {
+				isScheduled = false;
+				this.formView?.mathView?.updatePreviewPosition();
+			} );
+		};
+
+		this.listenTo( balloonView, 'change:top', schedule );
+		this.listenTo( balloonView, 'change:left', schedule );
+		this.listenTo( balloonView, 'change:isVisible', schedule );
 	}
 
 	private get _isUIVisible() {
