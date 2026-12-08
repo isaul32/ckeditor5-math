@@ -2,7 +2,7 @@ import {
 	IconCheck,
 	IconCancel,
 	ButtonView,
-	createLabeledInputText,
+	createLabeledTextarea,
 	FocusCycler,
 	LabelView,
 	LabeledFieldView,
@@ -10,7 +10,7 @@ import {
 	SwitchButtonView,
 	View,
 	ViewCollection,
-	type InputTextView,
+	type TextareaView,
 	type FocusableView,
 	FocusTracker,
 	KeystrokeHandler,
@@ -21,12 +21,16 @@ import MathView from './mathview.js';
 import '../../theme/mathform.css';
 import type { KatexOptions } from '../typings-external.js';
 
-class MathInputView extends LabeledFieldView<InputTextView> {
+class MathInputView extends LabeledFieldView<TextareaView> {
 	public value: null | string = null;
 	public isReadOnly = false;
 
 	constructor( locale: Locale ) {
-		super( locale, createLabeledInputText );
+		super( locale, createLabeledTextarea );
+
+		// Long equations wrap to more lines, and the input grows with them.
+		this.fieldView.minRows = 2;
+		this.fieldView.maxRows = 10;
 	}
 }
 
@@ -155,6 +159,20 @@ export default class MainFormView extends View {
 		if ( this.element ) {
 			this.keystrokes.listenTo( this.element );
 		}
+
+		// Save the equation with Enter like with a single line input, and add a new line with Shift+Enter.
+		const inputElement = this.mathInputView.fieldView.element;
+		if ( inputElement ) {
+			this.listenTo( inputElement, 'keydown', ( _evt, domEvt ) => {
+				if ( domEvt.key == 'Enter' && !domEvt.shiftKey && !domEvt.isComposing ) {
+					domEvt.preventDefault();
+
+					if ( this.saveButtonView.isEnabled ) {
+						this.fire( 'submit' );
+					}
+				}
+			} );
+		}
 	}
 
 	public focus(): void {
@@ -166,10 +184,17 @@ export default class MainFormView extends View {
 	}
 
 	public set equation( equation: string ) {
-		if ( this.mathInputView.fieldView.element ) {
-			this.mathInputView.fieldView.element.value = equation;
+		const fieldView = this.mathInputView.fieldView;
+
+		if ( fieldView.element ) {
+			fieldView.element.value = equation;
+			// Setting the value programmatically does not fire the `input` event. Fire it to update the height
+			// of the input, the preview and the save button like when the equation is typed.
+			fieldView.fire( 'input' );
+
+			return;
 		}
-		// Setting the value programmatically does not fire the `input` event, so update the save button here too.
+
 		this.saveButtonView.isEnabled = !!equation.trim();
 		if ( this.previewEnabled && this.mathView ) {
 			this.mathView.value = equation;

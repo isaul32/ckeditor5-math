@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+-   Edit equations in a multiline input that grows with the equation. Enter saves the equation and Shift+Enter adds a
+    new line ([#10](https://github.com/isaul32/ckeditor5-math/issues/10)).
 -   Show the equation form above the equation when there is no room for it below, e.g. near the bottom of the viewport
     ([#48](https://github.com/isaul32/ckeditor5-math/issues/48)).
 -   Keep the form attached to the equation when the form grows, e.g. with a preview of a long equation.
