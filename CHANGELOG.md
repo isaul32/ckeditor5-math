@@ -1,5 +1,12 @@
 # Changelog
 
+## [49.2.1](https://github.com/isaul32/ckeditor5-math/compare/v49.2.0...v49.2.1) (unreleased)
+
+**Other changes**
+
+-   Tested with CKEditor 5 v49.2.1 (the `ckeditor5` and `@ckeditor/ckeditor5-core` development dependencies are updated
+    from v49.2.0). No changes to the source code were needed.
+
 ## [49.2.0](https://github.com/isaul32/ckeditor5-math/compare/v49.1.0...v49.2.0) (2026-12-08)
 
 **Features**
