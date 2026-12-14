@@ -1,6 +1,6 @@
 {
   "name": "@isaul32/ckeditor5-math",
-  "version": "49.2.0",
+  "version": "49.2.1",
   "description": "Math feature for CKEditor 5.",
   "keywords": [
     "ckeditor",
@@ -45,13 +45,13 @@
     "ckeditor5": ">=47.0.0 || ^0.0.0-nightly"
   },
   "devDependencies": {
-    "@ckeditor/ckeditor5-core": "49.2.0",
+    "@ckeditor/ckeditor5-core": "49.2.1",
     "@ckeditor/ckeditor5-inspector": "^5.0.4",
     "@types/sinon": "^22.0.2",
     "@typescript-eslint/parser": "^8.60.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "ckeditor5": "49.2.0",
+    "ckeditor5": "49.2.1",
     "eslint": "^10.0.0",
     "eslint-config-ckeditor5": "^23.0.0",
     "eslint-plugin-ckeditor5-rules": "^23.0.0",
